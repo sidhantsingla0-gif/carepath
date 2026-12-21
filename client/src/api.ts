@@ -16,6 +16,32 @@ export type FollowUp = {
   updatedAt: string
 }
 
+export type FollowUpStatusFilter =
+  | 'all'
+  | 'active'
+  | 'on-track'
+  | 'in-progress'
+  | 'needs-review'
+  | 'completed'
+  | 'due-today'
+  | 'overdue'
+
+export type CreateFollowUpInput = {
+  patientName: string
+  care: string
+  dueDate: string
+  needsReview: boolean
+  steps: { label: string }[]
+}
+
+export type UpdateFollowUpInput = {
+  patientName?: string
+  care?: string
+  dueDate?: string
+  needsReview?: boolean
+  steps?: { _id?: string; label: string; completed?: boolean }[]
+}
+
 type ApiResponse<T> = {
   success: boolean
   message?: string
@@ -39,28 +65,64 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new Error('Could not reach the API. Check that the server is running.')
   }
 
-  const result = (await response.json()) as ApiResponse<T>
-  if (!response.ok || !result.success) {
-    throw new Error(result.message ?? 'The request could not be completed.')
+  const rawText = await response.text()
+  let result: ApiResponse<T> | null = null
+
+  if (rawText) {
+    try {
+      result = JSON.parse(rawText) as ApiResponse<T>
+    } catch {
+      throw new Error(
+        response.ok
+          ? 'Received an unexpected response from the server.'
+          : `Request failed with status ${response.status}.`,
+      )
+    }
+  }
+
+  if (!response.ok || !result || !result.success) {
+    throw new Error(result?.message ?? 'The request could not be completed.')
   }
 
   return result.data
 }
 
-export function getFollowUps() {
-  return request<FollowUp[]>('/follow-ups')
+export function getFollowUps(params?: {
+  status?: FollowUpStatusFilter
+  search?: string
+}) {
+  const query = new URLSearchParams()
+  if (params?.status && params.status !== 'all') {
+    query.set('status', params.status)
+  }
+  if (params?.search?.trim()) {
+    query.set('search', params.search.trim())
+  }
+  const suffix = query.toString() ? `?${query.toString()}` : ''
+  return request<FollowUp[]>(`/follow-ups${suffix}`)
 }
 
-export function createFollowUp(input: {
-  patientName: string
-  care: string
-  dueDate: string
-  needsReview: boolean
-  steps: { label: string }[]
-}) {
+export function getFollowUp(id: string) {
+  return request<FollowUp>(`/follow-ups/${id}`)
+}
+
+export function createFollowUp(input: CreateFollowUpInput) {
   return request<FollowUp>('/follow-ups', {
     method: 'POST',
     body: JSON.stringify(input),
+  })
+}
+
+export function updateFollowUp(id: string, input: UpdateFollowUpInput) {
+  return request<FollowUp>(`/follow-ups/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  })
+}
+
+export function deleteFollowUp(id: string) {
+  return request<{ _id: string }>(`/follow-ups/${id}`, {
+    method: 'DELETE',
   })
 }
 

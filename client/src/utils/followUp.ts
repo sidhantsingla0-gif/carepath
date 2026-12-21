@@ -1,0 +1,68 @@
+import type { FollowUp } from '../api'
+
+export type FollowUpStatus = 'Completed' | 'Needs review' | 'In progress' | 'On track'
+
+export function getTodayDate(): string {
+  const today = new Date()
+  const month = String(today.getMonth() + 1).padStart(2, '0')
+  const day = String(today.getDate()).padStart(2, '0')
+  return `${today.getFullYear()}-${month}-${day}`
+}
+
+export function getDueLabel(date: string): string {
+  const [year, month, day] = date.split('-').map(Number)
+  const dueDate = new Date(year, month - 1, day)
+  const today = new Date()
+  const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)
+
+  if (date === getTodayDate()) return 'Today'
+  if (
+    dueDate.getFullYear() === tomorrow.getFullYear() &&
+    dueDate.getMonth() === tomorrow.getMonth() &&
+    dueDate.getDate() === tomorrow.getDate()
+  ) {
+    return 'Tomorrow'
+  }
+
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: dueDate.getFullYear() === today.getFullYear() ? undefined : 'numeric',
+  }).format(dueDate)
+}
+
+export function getStatus(followUp: FollowUp): FollowUpStatus {
+  if (followUp.steps.every((step) => step.completed)) return 'Completed'
+  if (followUp.needsReview) return 'Needs review'
+  if (followUp.steps.some((step) => step.completed)) return 'In progress'
+  return 'On track'
+}
+
+export function isOverdue(followUp: FollowUp): boolean {
+  return getStatus(followUp) !== 'Completed' && followUp.dueDate < getTodayDate()
+}
+
+export function getStatusBadgeClass(status: FollowUpStatus): string {
+  switch (status) {
+    case 'Needs review':
+      return 'bg-[#fff5e3] text-[#a36a13]'
+    case 'In progress':
+      return 'bg-[#f0edff] text-[#5e51ad]'
+    case 'Completed':
+      return 'bg-[#e9f7ef] text-[#348064]'
+    case 'On track':
+      return 'bg-[#edf4ff] text-[#5275a9]'
+  }
+}
+
+export function getInitials(name: string): string {
+  const initials = name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
+  return initials || '?'
+}
