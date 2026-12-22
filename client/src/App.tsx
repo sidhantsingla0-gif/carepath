@@ -1,26 +1,35 @@
 import { useEffect, useState } from 'react'
 import {
+  deleteFollowUp,
   getFollowUps,
   updateFollowUpStep,
   type FollowUp,
+  type FollowUpStatusFilter,
   type FollowUpStep,
 } from './api'
 import { ChecklistModal } from './components/ChecklistModal'
-import { CreateFollowUpModal } from './components/CreateFollowUpModal'
+import { DeleteFollowUpModal } from './components/DeleteFollowUpModal'
 import { FocusAside } from './components/FocusAside'
+import { FollowUpFormModal } from './components/FollowUpFormModal'
 import { FollowUpTable } from './components/FollowUpTable'
 import { Header } from './components/Header'
 import { SummaryCards } from './components/SummaryCards'
-import { getStatus, getTodayDate } from './utils/followUp'
+import { filterFollowUps, getStatus, getTodayDate, isOverdue } from './utils/followUp'
 
 function App() {
   const [followUps, setFollowUps] = useState<FollowUp[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
-  const [isCreateOpen, setIsCreateOpen] = useState(false)
+  const [isFormOpen, setIsFormOpen] = useState(false)
+  const [editingFollowUp, setEditingFollowUp] = useState<FollowUp | null>(null)
+  const [deletingFollowUp, setDeletingFollowUp] = useState<FollowUp | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
   const [selectedFollowUp, setSelectedFollowUp] = useState<FollowUp | null>(null)
   const [updatingStepId, setUpdatingStepId] = useState<string | null>(null)
   const [progressError, setProgressError] = useState<string | null>(null)
+  const [statusFilter, setStatusFilter] = useState<FollowUpStatusFilter>('all')
+  const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
     let active = true
@@ -54,9 +63,11 @@ function App() {
 
   const activeFollowUps = followUps.filter((followUp) => getStatus(followUp) !== 'Completed')
   const dueTodayCount = activeFollowUps.filter((followUp) => followUp.dueDate === getTodayDate()).length
+  const overdueCount = followUps.filter((followUp) => isOverdue(followUp)).length
   const needsReviewCount = activeFollowUps.filter((followUp) => followUp.needsReview).length
   const onTrackCount = activeFollowUps.filter((followUp) => getStatus(followUp) === 'On track').length
   const completedCount = followUps.length - activeFollowUps.length
+  const filteredFollowUps = filterFollowUps(followUps, statusFilter, searchQuery)
 
   async function handleStepChange(step: FollowUpStep, completed: boolean) {
     if (!selectedFollowUp) return
@@ -71,6 +82,25 @@ function App() {
       setProgressError(error instanceof Error ? error.message : 'Could not update this step.')
     } finally {
       setUpdatingStepId(null)
+    }
+  }
+
+  async function handleConfirmDelete() {
+    if (!deletingFollowUp) return
+
+    setIsDeleting(true)
+    setDeleteError(null)
+    try {
+      const { _id } = await deleteFollowUp(deletingFollowUp._id)
+      setFollowUps((current) => current.filter((item) => item._id !== _id))
+      if (selectedFollowUp?._id === _id) {
+        setSelectedFollowUp(null)
+      }
+      setDeletingFollowUp(null)
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : 'Could not delete this follow-up.')
+    } finally {
+      setIsDeleting(false)
     }
   }
 
@@ -90,7 +120,10 @@ function App() {
           <button
             className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-0 bg-[#6b58d3] px-[15px] py-[11px] text-xs font-semibold text-white hover:bg-[#5845c1] md:w-auto"
             type="button"
-            onClick={() => setIsCreateOpen(true)}
+            onClick={() => {
+              setEditingFollowUp(null)
+              setIsFormOpen(true)
+            }}
           >
             <span className="text-lg leading-3" aria-hidden="true">＋</span> New follow-up
           </button>
@@ -106,6 +139,7 @@ function App() {
         <SummaryCards
           activeCount={activeFollowUps.length}
           dueTodayCount={dueTodayCount}
+          overdueCount={overdueCount}
           needsReviewCount={needsReviewCount}
           onTrackCount={onTrackCount}
           completedCount={completedCount}
@@ -113,12 +147,29 @@ function App() {
 
         <section className="grid grid-cols-1 items-start gap-4 min-[1051px]:grid-cols-[minmax(0,1fr)_260px]" aria-label="Follow-up overview">
           <FollowUpTable
-            followUps={followUps}
+            followUps={filteredFollowUps}
+            totalCount={followUps.length}
             isLoading={isLoading}
             loadError={loadError}
+            statusFilter={statusFilter}
+            searchQuery={searchQuery}
+            onStatusFilterChange={setStatusFilter}
+            onSearchQueryChange={setSearchQuery}
+            onClearFilters={() => {
+              setStatusFilter('all')
+              setSearchQuery('')
+            }}
             onOpenChecklist={(followUp) => {
               setProgressError(null)
               setSelectedFollowUp(followUp)
+            }}
+            onEdit={(followUp) => {
+              setEditingFollowUp(followUp)
+              setIsFormOpen(true)
+            }}
+            onDelete={(followUp) => {
+              setDeleteError(null)
+              setDeletingFollowUp(followUp)
             }}
           />
           <FocusAside needsReviewCount={needsReviewCount} />
@@ -130,12 +181,26 @@ function App() {
         </footer>
       </div>
 
-      {isCreateOpen && (
-        <CreateFollowUpModal
-          onClose={() => setIsCreateOpen(false)}
-          onCreated={(created) => {
-            setFollowUps((current) => [created, ...current])
-            setIsCreateOpen(false)
+      {isFormOpen && (
+        <FollowUpFormModal
+          initialFollowUp={editingFollowUp}
+          onClose={() => {
+            setIsFormOpen(false)
+            setEditingFollowUp(null)
+          }}
+          onSaved={(saved, mode) => {
+            if (mode === 'edit') {
+              setFollowUps((current) =>
+                current.map((item) => (item._id === saved._id ? saved : item)),
+              )
+              if (selectedFollowUp?._id === saved._id) {
+                setSelectedFollowUp(saved)
+              }
+            } else {
+              setFollowUps((current) => [saved, ...current])
+            }
+            setIsFormOpen(false)
+            setEditingFollowUp(null)
           }}
         />
       )}
@@ -147,6 +212,19 @@ function App() {
           progressError={progressError}
           onClose={() => setSelectedFollowUp(null)}
           onStepChange={handleStepChange}
+        />
+      )}
+
+      {deletingFollowUp && (
+        <DeleteFollowUpModal
+          followUp={deletingFollowUp}
+          isDeleting={isDeleting}
+          error={deleteError}
+          onCancel={() => {
+            setDeletingFollowUp(null)
+            setDeleteError(null)
+          }}
+          onConfirm={handleConfirmDelete}
         />
       )}
     </main>

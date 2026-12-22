@@ -33,6 +33,7 @@ export function SummaryCard({
 type SummaryCardsProps = {
   activeCount: number
   dueTodayCount: number
+  overdueCount: number
   needsReviewCount: number
   onTrackCount: number
   completedCount: number
@@ -41,14 +42,20 @@ type SummaryCardsProps = {
 export function SummaryCards({
   activeCount,
   dueTodayCount,
+  overdueCount,
   needsReviewCount,
   onTrackCount,
   completedCount,
 }: SummaryCardsProps) {
+  const dueTodayNote =
+    overdueCount > 0
+      ? `${overdueCount} overdue · ${needsReviewCount} for review`
+      : `${needsReviewCount} awaiting staff review`
+
   return (
     <section className="mb-5 grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-[15px]" aria-label="Follow-up summary">
       <SummaryCard icon="↗" iconClass="bg-[#f0edff] text-[#6954d5]" caption="In your workspace" label="Active follow-ups" value={activeCount} note="Open care plans" />
-      <SummaryCard icon="!" iconClass="bg-[#fff4df] text-[#bd7d1b]" caption="Needs attention" captionClass="text-[#b27b27]" label="Due today" value={dueTodayCount} note={`${needsReviewCount} awaiting staff review`} />
+      <SummaryCard icon="!" iconClass="bg-[#fff4df] text-[#bd7d1b]" caption="Needs attention" captionClass="text-[#b27b27]" label="Due today" value={dueTodayCount} note={dueTodayNote} />
       <SummaryCard icon="✓" iconClass="bg-[#e6f7ef] text-[#318b69]" caption="Looking good" label="On track" value={onTrackCount} note="Not started yet" />
       <SummaryCard icon="♡" iconClass="bg-[#eaf2ff] text-[#4677c6]" caption="All time" label="Completed" value={completedCount} note="Plans finished" />
     </section>

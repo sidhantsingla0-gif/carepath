@@ -1,4 +1,4 @@
-import type { FollowUp } from '../api'
+import type { FollowUp, FollowUpStatusFilter } from '../api'
 
 export type FollowUpStatus = 'Completed' | 'Needs review' | 'In progress' | 'On track'
 
@@ -40,6 +40,44 @@ export function getStatus(followUp: FollowUp): FollowUpStatus {
 
 export function isOverdue(followUp: FollowUp): boolean {
   return getStatus(followUp) !== 'Completed' && followUp.dueDate < getTodayDate()
+}
+
+export function filterFollowUps(
+  followUps: FollowUp[],
+  statusFilter: FollowUpStatusFilter,
+  searchQuery: string,
+): FollowUp[] {
+  const query = searchQuery.trim().toLowerCase()
+  const today = getTodayDate()
+
+  return followUps.filter((followUp) => {
+    if (query) {
+      const matchesSearch =
+        followUp.patientName.toLowerCase().includes(query) ||
+        followUp.care.toLowerCase().includes(query)
+      if (!matchesSearch) return false
+    }
+
+    const status = getStatus(followUp)
+    switch (statusFilter) {
+      case 'all':
+        return true
+      case 'active':
+        return status !== 'Completed'
+      case 'on-track':
+        return status === 'On track'
+      case 'in-progress':
+        return status === 'In progress'
+      case 'needs-review':
+        return status === 'Needs review'
+      case 'completed':
+        return status === 'Completed'
+      case 'due-today':
+        return status !== 'Completed' && followUp.dueDate === today
+      case 'overdue':
+        return status !== 'Completed' && followUp.dueDate < today
+    }
+  })
 }
 
 export function getStatusBadgeClass(status: FollowUpStatus): string {
