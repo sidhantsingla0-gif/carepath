@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import type { FollowUp, FollowUpStep } from '../api'
 import { getDueLabel, getStatus } from '../utils/followUp'
 import { ModalFrame } from './ModalFrame'
@@ -6,6 +7,8 @@ type ChecklistModalProps = {
   followUp: FollowUp
   updatingStepId: string | null
   progressError: string | null
+  copied: boolean
+  onCopyPatientLink: () => void
   onClose: () => void
   onStepChange: (step: FollowUpStep, completed: boolean) => Promise<void>
 }
@@ -14,6 +17,8 @@ export function ChecklistModal({
   followUp,
   updatingStepId,
   progressError,
+  copied,
+  onCopyPatientLink,
   onClose,
   onStepChange,
 }: ChecklistModalProps) {
@@ -61,6 +66,21 @@ export function ChecklistModal({
       <div className="mt-4 flex items-center justify-between text-xs text-[#858697]">
         <span>{followUp.steps.filter((step) => step.completed).length} of {followUp.steps.length} completed</span>
         {getStatus(followUp) === 'Completed' && <span className="font-semibold text-[#348064]">All done!</span>}
+      </div>
+      <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-[#f0f0f4] pt-4">
+        <button
+          className="rounded-md border border-[#e4e5ec] bg-white px-3 py-1.5 text-xs font-semibold text-[#48475a] hover:bg-[#f7f8fb]"
+          type="button"
+          onClick={onCopyPatientLink}
+        >
+          {copied ? 'Link copied!' : 'Copy patient link'}
+        </button>
+        <Link
+          className="rounded-md bg-[#6b58d3] px-3 py-1.5 text-xs font-semibold text-white no-underline hover:bg-[#5845c1]"
+          to={`/patient/${followUp._id}`}
+        >
+          Open patient view
+        </Link>
       </div>
       {progressError && <p className="mt-3 rounded-md bg-[#fff7f7] px-3 py-2 text-xs text-[#9a4141]" role="alert">{progressError}</p>}
     </ModalFrame>

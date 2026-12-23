@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import type { FollowUp, FollowUpStatusFilter } from '../api'
 import {
   getDueLabel,
@@ -23,10 +24,12 @@ type FollowUpTableProps = {
   loadError: string | null
   statusFilter: FollowUpStatusFilter
   searchQuery: string
+  copiedId: string | null
   onStatusFilterChange: (filter: FollowUpStatusFilter) => void
   onSearchQueryChange: (query: string) => void
   onClearFilters: () => void
   onOpenChecklist: (followUp: FollowUp) => void
+  onCopyPatientLink: (followUpId: string) => void
   onEdit: (followUp: FollowUp) => void
   onDelete: (followUp: FollowUp) => void
 }
@@ -38,10 +41,12 @@ export function FollowUpTable({
   loadError,
   statusFilter,
   searchQuery,
+  copiedId,
   onStatusFilterChange,
   onSearchQueryChange,
   onClearFilters,
   onOpenChecklist,
+  onCopyPatientLink,
   onEdit,
   onDelete,
 }: FollowUpTableProps) {
@@ -120,6 +125,7 @@ export function FollowUpTable({
               const status = getStatus(followUp)
               const statusClass = getStatusBadgeClass(status)
               const overdue = isOverdue(followUp)
+              const isCopied = copiedId === followUp._id
 
               return (
                 <tr key={followUp._id}>
@@ -162,9 +168,24 @@ export function FollowUpTable({
                         className="rounded-md border border-[#e9e5ff] bg-white px-2 py-1.5 text-[10px] font-semibold text-[#6b58d3] hover:bg-[#f8f6ff]"
                         type="button"
                         onClick={() => onOpenChecklist(followUp)}
-                        aria-label={`Open ${followUp.patientName}'s patient checklist`}
+                        aria-label={`Preview ${followUp.patientName}'s checklist`}
                       >
                         Checklist
+                      </button>
+                      <Link
+                        className="rounded-md border border-[#e4e5ec] bg-white px-2 py-1.5 text-[10px] font-semibold text-[#48475a] no-underline hover:bg-[#f7f8fb]"
+                        to={`/patient/${followUp._id}`}
+                        aria-label={`Open ${followUp.patientName}'s patient view`}
+                      >
+                        Patient view
+                      </Link>
+                      <button
+                        className="rounded-md border border-[#e4e5ec] bg-white px-2 py-1.5 text-[10px] font-semibold text-[#48475a] hover:bg-[#f7f8fb]"
+                        type="button"
+                        onClick={() => onCopyPatientLink(followUp._id)}
+                        aria-label={`Copy patient link for ${followUp.patientName}`}
+                      >
+                        {isCopied ? 'Copied!' : 'Copy link'}
                       </button>
                       <button
                         className="rounded-md border border-[#e4e5ec] bg-white px-2 py-1.5 text-[10px] font-semibold text-[#48475a] hover:bg-[#f7f8fb]"
