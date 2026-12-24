@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
+import multer from "multer";
 import { env } from "./config/env";
+import { UploadValidationError } from "./middleware/upload";
 import followUpsRouter from "./routes/followUps";
 
 type HttpError = Error & {
@@ -38,6 +40,20 @@ app.use((_req, res) => {
 app.use((error: HttpError, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   if (error instanceof SyntaxError && error.status === 400 && "body" in error) {
     res.status(400).json({ success: false, message: "Invalid JSON request body." });
+    return;
+  }
+
+  if (error instanceof multer.MulterError) {
+    if (error.code === "LIMIT_FILE_SIZE") {
+      res.status(413).json({ success: false, message: "File is too large. Maximum size is 5 MB." });
+      return;
+    }
+    res.status(400).json({ success: false, message: error.message });
+    return;
+  }
+
+  if (error instanceof UploadValidationError) {
+    res.status(400).json({ success: false, message: error.message });
     return;
   }
 
