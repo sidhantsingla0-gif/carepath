@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { createFollowUp, updateFollowUp, type FollowUp } from '../api'
 import { getTodayDate } from '../utils/followUp'
+import { AttachmentSection } from './AttachmentSection'
 import { ModalFrame } from './ModalFrame'
 
 type DraftStep = {
@@ -31,12 +32,14 @@ type FollowUpFormModalProps = {
   initialFollowUp?: FollowUp | null
   onClose: () => void
   onSaved: (followUp: FollowUp, mode: 'create' | 'edit') => void
+  onFollowUpUpdated?: (updated: FollowUp) => void
 }
 
 export function FollowUpFormModal({
   initialFollowUp = null,
   onClose,
   onSaved,
+  onFollowUpUpdated,
 }: FollowUpFormModalProps) {
   const isEditMode = Boolean(initialFollowUp)
   const [isSaving, setIsSaving] = useState(false)
@@ -250,6 +253,21 @@ export function FollowUpFormModal({
           </button>
         </div>
       </form>
+
+      {initialFollowUp ? (
+        <div className="mt-5 border-t border-[#f0f0f4] pt-4">
+          <AttachmentSection
+            followUpId={initialFollowUp._id}
+            attachments={initialFollowUp.attachments ?? []}
+            editable
+            onUpdated={onFollowUpUpdated}
+          />
+        </div>
+      ) : (
+        <p className="mb-0 mt-4 border-t border-[#f0f0f4] pt-3 text-[11px] text-[#9696a5]">
+          After creating this plan, you can attach PDF, PNG, or JPEG instruction files via Edit or Checklist.
+        </p>
+      )}
     </ModalFrame>
   )
 }

@@ -2,6 +2,36 @@ import type { FollowUp, FollowUpStatusFilter } from '../api'
 
 export type FollowUpStatus = 'Completed' | 'Needs review' | 'In progress' | 'On track'
 
+export const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024
+export const MAX_ATTACHMENTS_PER_PLAN = 10
+export const ALLOWED_ATTACHMENT_TYPES = new Set([
+  'application/pdf',
+  'image/png',
+  'image/jpeg',
+])
+
+export function validateAttachmentFile(file: File, existingCount: number): string | null {
+  if (existingCount >= MAX_ATTACHMENTS_PER_PLAN) {
+    return `A follow-up plan can have at most ${MAX_ATTACHMENTS_PER_PLAN} attachments.`
+  }
+  if (file.size === 0) {
+    return 'Selected file is empty.'
+  }
+  if (!ALLOWED_ATTACHMENT_TYPES.has(file.type)) {
+    return 'Only PDF, PNG, and JPEG files are allowed.'
+  }
+  if (file.size > MAX_ATTACHMENT_BYTES) {
+    return 'File is too large. Maximum size is 5 MB.'
+  }
+  return null
+}
+
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
 export function getTodayDate(): string {
   const today = new Date()
   const month = String(today.getMonth() + 1).padStart(2, '0')

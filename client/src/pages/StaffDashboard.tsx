@@ -74,6 +74,16 @@ export function StaffDashboard() {
   const completedCount = followUps.length - activeFollowUps.length
   const filteredFollowUps = filterFollowUps(followUps, statusFilter, searchQuery)
 
+  function syncFollowUp(updated: FollowUp) {
+    setFollowUps((current) => current.map((item) => (item._id === updated._id ? updated : item)))
+    if (selectedFollowUp?._id === updated._id) {
+      setSelectedFollowUp(updated)
+    }
+    if (editingFollowUp?._id === updated._id) {
+      setEditingFollowUp(updated)
+    }
+  }
+
   async function handleStepChange(step: FollowUpStep, completed: boolean) {
     if (!selectedFollowUp) return
 
@@ -81,8 +91,7 @@ export function StaffDashboard() {
     setProgressError(null)
     try {
       const updated = await updateFollowUpStep(selectedFollowUp._id, step._id, completed)
-      setFollowUps((current) => current.map((item) => (item._id === updated._id ? updated : item)))
-      setSelectedFollowUp(updated)
+      syncFollowUp(updated)
     } catch (error) {
       setProgressError(error instanceof Error ? error.message : 'Could not update this step.')
     } finally {
@@ -211,14 +220,10 @@ export function StaffDashboard() {
             setIsFormOpen(false)
             setEditingFollowUp(null)
           }}
+          onFollowUpUpdated={syncFollowUp}
           onSaved={(saved, mode) => {
             if (mode === 'edit') {
-              setFollowUps((current) =>
-                current.map((item) => (item._id === saved._id ? saved : item)),
-              )
-              if (selectedFollowUp?._id === saved._id) {
-                setSelectedFollowUp(saved)
-              }
+              syncFollowUp(saved)
             } else {
               setFollowUps((current) => [saved, ...current])
             }
@@ -237,6 +242,7 @@ export function StaffDashboard() {
           onCopyPatientLink={() => void handleCopyPatientLink(selectedFollowUp._id)}
           onClose={() => setSelectedFollowUp(null)}
           onStepChange={handleStepChange}
+          onFollowUpUpdated={syncFollowUp}
         />
       )}
 

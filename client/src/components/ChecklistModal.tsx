@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { FollowUp, FollowUpStep } from '../api'
 import { getDueLabel, getStatus } from '../utils/followUp'
+import { AttachmentSection } from './AttachmentSection'
 import { ModalFrame } from './ModalFrame'
 
 type ChecklistModalProps = {
@@ -11,6 +12,7 @@ type ChecklistModalProps = {
   onCopyPatientLink: () => void
   onClose: () => void
   onStepChange: (step: FollowUpStep, completed: boolean) => Promise<void>
+  onFollowUpUpdated: (updated: FollowUp) => void
 }
 
 export function ChecklistModal({
@@ -21,11 +23,12 @@ export function ChecklistModal({
   onCopyPatientLink,
   onClose,
   onStepChange,
+  onFollowUpUpdated,
 }: ChecklistModalProps) {
   return (
     <ModalFrame
       titleId="patient-checklist-title"
-      maxWidthClass="max-w-[480px]"
+      maxWidthClass="max-w-[520px]"
       canClose={updatingStepId === null}
       onClose={onClose}
     >
@@ -67,6 +70,16 @@ export function ChecklistModal({
         <span>{followUp.steps.filter((step) => step.completed).length} of {followUp.steps.length} completed</span>
         {getStatus(followUp) === 'Completed' && <span className="font-semibold text-[#348064]">All done!</span>}
       </div>
+
+      <div className="mt-5 border-t border-[#f0f0f4] pt-4">
+        <AttachmentSection
+          followUpId={followUp._id}
+          attachments={followUp.attachments ?? []}
+          editable
+          onUpdated={onFollowUpUpdated}
+        />
+      </div>
+
       <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-[#f0f0f4] pt-4">
         <button
           className="rounded-md border border-[#e4e5ec] bg-white px-3 py-1.5 text-xs font-semibold text-[#48475a] hover:bg-[#f7f8fb]"

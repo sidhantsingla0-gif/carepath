@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getFollowUp, updateFollowUpStep, type FollowUp, type FollowUpStep } from '../api'
+import { AttachmentSection } from '../components/AttachmentSection'
 import { Header } from '../components/Header'
 import {
   getDueLabel,
@@ -202,14 +203,12 @@ export function PatientChecklistPage() {
               </p>
             )}
 
-            <section className="mt-6 border-t border-[#f0f0f4] pt-5" aria-label="Care instructions and documents">
-              <h2 className="m-0 text-xs font-bold tracking-[0.8px] text-[#8b8b9e]">
-                CARE DOCUMENTS
-              </h2>
-              <p className="mt-2 text-xs text-[#9696a5]">
-                No documents attached to this plan yet.
-              </p>
-            </section>
+            <div className="mt-6 border-t border-[#f0f0f4] pt-5">
+              <AttachmentSection
+                followUpId={followUp._id}
+                attachments={followUp.attachments ?? []}
+              />
+            </div>
           </article>
         )}
 

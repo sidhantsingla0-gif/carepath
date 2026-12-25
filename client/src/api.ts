@@ -4,6 +4,15 @@ export type FollowUpStep = {
   completed: boolean
 }
 
+export type FollowUpAttachment = {
+  _id: string
+  fileId: string
+  fileName: string
+  contentType: string
+  size: number
+  uploadedAt: string
+}
+
 export type FollowUp = {
   _id: string
   patientName: string
@@ -11,6 +20,7 @@ export type FollowUp = {
   dueDate: string
   needsReview: boolean
   steps: FollowUpStep[]
+  attachments?: FollowUpAttachment[]
   completedAt: string | null
   createdAt: string
   updatedAt: string
@@ -52,14 +62,17 @@ const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api'
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
+  const isFormData = init?.body instanceof FormData
 
   try {
     response = await fetch(`${API_URL}${path}`, {
       ...init,
-      headers: {
-        'Content-Type': 'application/json',
-        ...init?.headers,
-      },
+      headers: isFormData
+        ? init?.headers
+        : {
+            'Content-Type': 'application/json',
+            ...init?.headers,
+          },
     })
   } catch {
     throw new Error('Could not reach the API. Check that the server is running.')
@@ -135,4 +148,28 @@ export function updateFollowUpStep(
     method: 'PATCH',
     body: JSON.stringify({ completed }),
   })
+}
+
+export function uploadAttachment(followUpId: string, file: File) {
+  const formData = new FormData()
+  formData.append('file', file)
+  return request<FollowUp>(`/follow-ups/${followUpId}/attachments`, {
+    method: 'POST',
+    body: formData,
+  })
+}
+
+export function deleteAttachment(followUpId: string, attachmentId: string) {
+  return request<FollowUp>(`/follow-ups/${followUpId}/attachments/${attachmentId}`, {
+    method: 'DELETE',
+  })
+}
+
+export function getAttachmentUrl(
+  followUpId: string,
+  attachmentId: string,
+  download = false,
+) {
+  const suffix = download ? '?download=1' : ''
+  return `${API_URL}/follow-ups/${followUpId}/attachments/${attachmentId}${suffix}`
 }

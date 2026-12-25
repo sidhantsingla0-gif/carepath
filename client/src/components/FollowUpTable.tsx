@@ -136,7 +136,14 @@ export function FollowUpTable({
                       </span>
                       <span className="grid gap-[3px]">
                         <strong className="text-[10px] font-semibold text-[#363548]">{followUp.patientName}</strong>
-                        <span className="text-[9px] text-[#a0a0ae]">{followUp.care}</span>
+                        <span className="text-[9px] text-[#a0a0ae]">
+                          {followUp.care}
+                          {(followUp.attachments?.length ?? 0) > 0 && (
+                            <span className="ml-1.5 rounded bg-[#f4f2ff] px-1.5 py-0.5 text-[8px] font-semibold text-[#6853d6]">
+                              {followUp.attachments!.length} {followUp.attachments!.length === 1 ? 'doc' : 'docs'}
+                            </span>
+                          )}
+                        </span>
                       </span>
                     </div>
                   </td>
