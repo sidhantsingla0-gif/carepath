@@ -25,6 +25,31 @@ export function sanitizeFileName(rawName: string): string {
   return cleaned || "document";
 }
 
+export function matchesAllowedSignature(buffer: Buffer, mimetype: string): boolean {
+  if (mimetype === "application/pdf") {
+    return buffer.length >= 5 && buffer.subarray(0, 5).toString("ascii") === "%PDF-";
+  }
+
+  if (mimetype === "image/png") {
+    const pngHeader = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    return (
+      buffer.length >= pngHeader.length &&
+      pngHeader.every((byte, index) => buffer[index] === byte)
+    );
+  }
+
+  if (mimetype === "image/jpeg") {
+    return (
+      buffer.length >= 3 &&
+      buffer[0] === 0xff &&
+      buffer[1] === 0xd8 &&
+      buffer[2] === 0xff
+    );
+  }
+
+  return false;
+}
+
 export const attachmentUpload = multer({
   storage: multer.memoryStorage(),
   limits: {

@@ -2,6 +2,7 @@ import { Router, type NextFunction, type Request, type Response } from "express"
 import { Types } from "mongoose";
 import {
   attachmentUpload,
+  matchesAllowedSignature,
   MAX_ATTACHMENTS_PER_PLAN,
   sanitizeFileName,
 } from "../middleware/upload";
@@ -295,6 +296,14 @@ export function createFollowUpsRouter(storage: StorageService = defaultStorageSe
         return;
       }
 
+      if (!matchesAllowedSignature(file.buffer, file.mimetype)) {
+        res.status(400).json({
+          success: false,
+          message: "File content does not match a valid PDF, PNG, or JPEG document.",
+        });
+        return;
+      }
+
       try {
         const followUp = await FollowUpModel.findById(req.params.id);
         if (!followUp) {
@@ -365,6 +374,9 @@ export function createFollowUpsRouter(storage: StorageService = defaultStorageSe
 
       stream.on("error", (streamError) => {
         if (!res.headersSent) {
+          res.removeHeader("Content-Disposition");
+          res.removeHeader("Content-Type");
+          res.removeHeader("X-Content-Type-Options");
           res.status(404).json({ success: false, message: "Stored file could not be found." });
           return;
         }
@@ -417,6 +429,11 @@ export function createFollowUpsRouter(storage: StorageService = defaultStorageSe
       if (!deleted) {
         res.status(404).json({ success: false, message: "Follow-up not found." });
         return;
+      }
+
+      const fileIds = deleted.attachments.map((attachment) => attachment.fileId);
+      if (fileIds.length > 0) {
+        await Promise.allSettled(fileIds.map((fileId) => storage.delete(fileId)));
       }
 
       res.json({ success: true, data: { _id: req.params.id } });

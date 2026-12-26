@@ -48,6 +48,13 @@ app.use((error: HttpError, _req: express.Request, res: express.Response, _next: 
       res.status(413).json({ success: false, message: "File is too large. Maximum size is 5 MB." });
       return;
     }
+    if (error.code === "LIMIT_FILE_COUNT" || error.code === "LIMIT_UNEXPECTED_FILE") {
+      res.status(400).json({
+        success: false,
+        message: "Upload a single PDF, PNG, or JPEG file under the 'file' field.",
+      });
+      return;
+    }
     res.status(400).json({ success: false, message: error.message });
     return;
   }

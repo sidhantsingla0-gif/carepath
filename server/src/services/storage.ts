@@ -1,5 +1,5 @@
 import { Readable } from "node:stream";
-import mongoose from "mongoose";
+import mongoose, { isValidObjectId } from "mongoose";
 
 export interface StoredFileInput {
   buffer: Buffer;
@@ -62,11 +62,24 @@ export class GridFsStorageService implements StorageService {
   }
 
   downloadStream(fileId: string): Readable {
+    if (!isValidObjectId(fileId)) {
+      const stream = new Readable({
+        read() {
+          this.destroy(new Error("File not found"));
+        },
+      });
+      return stream;
+    }
+
     const bucket = this.getBucket();
     return bucket.openDownloadStream(new mongoose.Types.ObjectId(fileId));
   }
 
   async delete(fileId: string): Promise<void> {
+    if (!isValidObjectId(fileId)) {
+      return;
+    }
+
     const bucket = this.getBucket();
     try {
       await bucket.delete(new mongoose.Types.ObjectId(fileId));
