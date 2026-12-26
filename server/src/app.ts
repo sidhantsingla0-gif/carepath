@@ -4,6 +4,7 @@ import multer from "multer";
 import { env } from "./config/env";
 import { UploadValidationError } from "./middleware/upload";
 import followUpsRouter from "./routes/followUps";
+import notificationsRouter from "./routes/notifications";
 
 type HttpError = Error & {
   status?: number;
@@ -32,6 +33,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/follow-ups", followUpsRouter);
+app.use("/api/notifications", notificationsRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ success: false, message: "Route not found." });

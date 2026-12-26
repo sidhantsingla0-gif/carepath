@@ -7,6 +7,8 @@ import {
   sanitizeFileName,
 } from "../middleware/upload";
 import { FollowUpModel } from "../models/FollowUp";
+import { NotificationModel } from "../models/Notification";
+import { recordNotification } from "../services/notifications";
 import { defaultStorageService, type StorageService } from "../services/storage";
 import {
   createFollowUpSchema,
@@ -150,6 +152,15 @@ export function createFollowUpsRouter(storage: StorageService = defaultStorageSe
         steps: steps.map(({ label }) => ({ label, completed: false })),
       });
 
+      if (followUp.needsReview) {
+        await recordNotification({
+          followUpId: followUp._id,
+          patientName: followUp.patientName,
+          type: "needs_review",
+          message: `${followUp.patientName}'s plan "${followUp.care}" was flagged for staff review.`,
+        });
+      }
+
       res.status(201).json({ success: true, data: followUp });
     } catch (error) {
       next(error);
@@ -175,6 +186,7 @@ export function createFollowUpsRouter(storage: StorageService = defaultStorageSe
         return;
       }
 
+      const wasNeedsReview = followUp.needsReview;
       if (patientName !== undefined) followUp.patientName = patientName;
       if (care !== undefined) followUp.care = care;
       if (dueDate !== undefined) followUp.dueDate = dueDate;
@@ -200,6 +212,15 @@ export function createFollowUpsRouter(storage: StorageService = defaultStorageSe
       const isComplete = followUp.steps.every((item) => item.completed);
       followUp.completedAt = isComplete ? (followUp.completedAt ?? new Date()) : null;
       await followUp.save();
+
+      if (followUp.needsReview && !wasNeedsReview) {
+        await recordNotification({
+          followUpId: followUp._id,
+          patientName: followUp.patientName,
+          type: "needs_review",
+          message: `${followUp.patientName}'s plan "${followUp.care}" was flagged for staff review.`,
+        });
+      }
 
       res.json({ success: true, data: followUp });
     } catch (error) {
@@ -276,6 +297,22 @@ export function createFollowUpsRouter(storage: StorageService = defaultStorageSe
         return;
       }
 
+      if (completed) {
+        const completedCount = updated.steps.filter((item) => item.completed).length;
+        const totalCount = updated.steps.length;
+        const allComplete = completedCount === totalCount;
+        const toggledStep = updated.steps.id(stepId);
+
+        await recordNotification({
+          followUpId: updated._id,
+          patientName: updated.patientName,
+          type: allComplete ? "plan_completed" : "step_completed",
+          message: allComplete
+            ? `${updated.patientName} completed all checklist steps for "${updated.care}".`
+            : `${updated.patientName} completed "${toggledStep?.label ?? "a checklist step"}" (${completedCount}/${totalCount}).`,
+        });
+      }
+
       res.json({ success: true, data: updated });
     } catch (error) {
       next(error);
@@ -340,6 +377,13 @@ export function createFollowUpsRouter(storage: StorageService = defaultStorageSe
           await storage.delete(stored.fileId).catch(() => undefined);
           throw saveError;
         }
+
+        await recordNotification({
+          followUpId: followUp._id,
+          patientName: followUp.patientName,
+          type: "attachment_uploaded",
+          message: `Document "${stored.fileName}" was attached to ${followUp.patientName}'s plan.`,
+        });
 
         res.status(201).json({ success: true, data: followUp });
       } catch (error) {
@@ -435,6 +479,7 @@ export function createFollowUpsRouter(storage: StorageService = defaultStorageSe
       if (fileIds.length > 0) {
         await Promise.allSettled(fileIds.map((fileId) => storage.delete(fileId)));
       }
+      await NotificationModel.deleteMany({ followUpId: deleted._id }).catch(() => undefined);
 
       res.json({ success: true, data: { _id: req.params.id } });
     } catch (error) {
