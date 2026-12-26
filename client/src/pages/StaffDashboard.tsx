@@ -14,9 +14,12 @@ import { FollowUpFormModal } from '../components/FollowUpFormModal'
 import { FollowUpTable } from '../components/FollowUpTable'
 import { Header } from '../components/Header'
 import { SummaryCards } from '../components/SummaryCards'
+import { useAuth } from '../context/AuthContext'
 import { filterFollowUps, getStatus, getTodayDate, isOverdue } from '../utils/followUp'
 
 export function StaffDashboard() {
+  const { user } = useAuth()
+  const firstName = user?.name.trim().split(/\s+/)[0] || 'Sam'
   const [followUps, setFollowUps] = useState<FollowUp[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -143,7 +146,7 @@ export function StaffDashboard() {
           <div>
             <p className="mb-2.5 text-[10px] font-bold tracking-[1.15px] text-[#8b8b9e]">{today.toUpperCase()}</p>
             <h1 className="m-0 text-[26px] font-semibold tracking-[-1.05px] text-[#27263d] md:text-[31px]" id="page-title">
-              Good morning, Sam <span className="align-[3px] text-xl text-[#8a77e8]" aria-hidden="true">✳</span>
+              Good morning, {firstName} <span className="align-[3px] text-xl text-[#8a77e8]" aria-hidden="true">✳</span>
             </h1>
             <p className="mt-2 text-[13px] text-[#858697]">Here’s a look at how your patients are doing.</p>
           </div>

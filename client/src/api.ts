@@ -26,6 +26,18 @@ export type FollowUp = {
   updatedAt: string
 }
 
+export type AuthUser = {
+  _id: string
+  name: string
+  email: string
+  role: 'staff'
+}
+
+export type AuthSession = {
+  token: string
+  user: AuthUser
+}
+
 export type FollowUpStatusFilter =
   | 'all'
   | 'active'
@@ -59,20 +71,54 @@ type ApiResponse<T> = {
 }
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api'
+const AUTH_TOKEN_KEY = 'carepath_auth_token'
+
+let unauthorizedHandler: (() => void) | null = null
+
+export function registerUnauthorizedHandler(handler: (() => void) | null) {
+  unauthorizedHandler = handler
+}
+
+export function getAuthToken(): string | null {
+  try {
+    return window.localStorage.getItem(AUTH_TOKEN_KEY)
+  } catch {
+    return null
+  }
+}
+
+export function setAuthToken(token: string | null) {
+  try {
+    if (token) {
+      window.localStorage.setItem(AUTH_TOKEN_KEY, token)
+    } else {
+      window.localStorage.removeItem(AUTH_TOKEN_KEY)
+    }
+  } catch {
+    // Ignore storage errors in restricted browser contexts
+  }
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
   const isFormData = init?.body instanceof FormData
+  const token = getAuthToken()
+
+  const headers: Record<string, string> = {}
+  if (!isFormData) {
+    headers['Content-Type'] = 'application/json'
+  }
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
 
   try {
     response = await fetch(`${API_URL}${path}`, {
       ...init,
-      headers: isFormData
-        ? init?.headers
-        : {
-            'Content-Type': 'application/json',
-            ...init?.headers,
-          },
+      headers: {
+        ...headers,
+        ...(init?.headers as Record<string, string> | undefined),
+      },
     })
   } catch {
     throw new Error('Could not reach the API. Check that the server is running.')
@@ -93,11 +139,44 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     }
   }
 
+  if (
+    response.status === 401 &&
+    !path.startsWith('/auth/login') &&
+    !path.startsWith('/auth/register')
+  ) {
+    setAuthToken(null)
+    unauthorizedHandler?.()
+  }
+
   if (!response.ok || !result || !result.success) {
     throw new Error(result?.message ?? 'The request could not be completed.')
   }
 
   return result.data
+}
+
+export function loginUser(input: { email: string; password: string }) {
+  return request<AuthSession>('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+}
+
+export function registerUser(input: { name: string; email: string; password: string }) {
+  return request<AuthSession>('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+}
+
+export function loginDemoStaff() {
+  return request<AuthSession>('/auth/demo', {
+    method: 'POST',
+  })
+}
+
+export function getCurrentUser() {
+  return request<AuthUser>('/auth/me')
 }
 
 export function getFollowUps(params?: {

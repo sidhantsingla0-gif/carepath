@@ -1,6 +1,9 @@
+import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import { env } from "./config/env";
 import { FollowUpModel } from "./models/FollowUp";
+import { UserModel } from "./models/User";
+import { DEMO_STAFF_EMAIL, DEMO_STAFF_NAME, DEMO_STAFF_PASSWORD } from "./routes/auth";
 
 export interface SeedFollowUp {
   patientName: string;
@@ -111,6 +114,18 @@ async function runSeed() {
   await mongoose.connect(env.MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
 
   try {
+    const existingDemoUser = await UserModel.findOne({ email: DEMO_STAFF_EMAIL });
+    if (!existingDemoUser) {
+      const passwordHash = await bcrypt.hash(DEMO_STAFF_PASSWORD, 10);
+      await UserModel.create({
+        name: DEMO_STAFF_NAME,
+        email: DEMO_STAFF_EMAIL,
+        passwordHash,
+        role: "staff",
+      });
+      console.log(`Seeded demo staff account (${DEMO_STAFF_EMAIL}).`);
+    }
+
     const existingCount = await FollowUpModel.countDocuments();
     if (existingCount > 0 && !shouldReset) {
       console.log(

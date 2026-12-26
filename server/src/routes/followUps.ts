@@ -1,5 +1,6 @@
 import { Router, type NextFunction, type Request, type Response } from "express";
 import { Types } from "mongoose";
+import { requireAuth } from "../middleware/auth";
 import {
   attachmentUpload,
   matchesAllowedSignature,
@@ -96,7 +97,7 @@ function validateIdParam(req: Request, res: Response, next: NextFunction) {
 export function createFollowUpsRouter(storage: StorageService = defaultStorageService) {
   const router = Router();
 
-  router.get("/", async (req, res, next) => {
+  router.get("/", requireAuth, async (req, res, next) => {
     const parsedQuery = listFollowUpsQuerySchema.safeParse(req.query);
     if (!parsedQuery.success) {
       res.status(400).json({
@@ -131,7 +132,7 @@ export function createFollowUpsRouter(storage: StorageService = defaultStorageSe
     }
   });
 
-  router.post("/", async (req, res, next) => {
+  router.post("/", requireAuth, async (req, res, next) => {
     const parsed = createFollowUpSchema.safeParse(req.body ?? {});
     if (!parsed.success) {
       res.status(400).json({
@@ -167,7 +168,7 @@ export function createFollowUpsRouter(storage: StorageService = defaultStorageSe
     }
   });
 
-  router.patch("/:id", validateIdParam, async (req, res, next) => {
+  router.patch("/:id", requireAuth, validateIdParam, async (req, res, next) => {
     const parsedBody = updateFollowUpSchema.safeParse(req.body ?? {});
     if (!parsedBody.success) {
       res.status(400).json({
@@ -321,6 +322,7 @@ export function createFollowUpsRouter(storage: StorageService = defaultStorageSe
 
   router.post(
     "/:id/attachments",
+    requireAuth,
     validateIdParam,
     attachmentUpload.single("file"),
     async (req, res, next) => {
@@ -436,8 +438,9 @@ export function createFollowUpsRouter(storage: StorageService = defaultStorageSe
     }
   });
 
-  router.delete("/:id/attachments/:attachmentId", async (req, res, next) => {
-    const { id, attachmentId } = req.params;
+  router.delete("/:id/attachments/:attachmentId", requireAuth, async (req, res, next) => {
+    const id = String(req.params.id);
+    const attachmentId = String(req.params.attachmentId);
     if (!objectIdSchema.safeParse(id).success || !objectIdSchema.safeParse(attachmentId).success) {
       res.status(400).json({ success: false, message: "Invalid follow-up or attachment id." });
       return;
@@ -467,7 +470,7 @@ export function createFollowUpsRouter(storage: StorageService = defaultStorageSe
     }
   });
 
-  router.delete("/:id", validateIdParam, async (req, res, next) => {
+  router.delete("/:id", requireAuth, validateIdParam, async (req, res, next) => {
     try {
       const deleted = await FollowUpModel.findByIdAndDelete(req.params.id);
       if (!deleted) {

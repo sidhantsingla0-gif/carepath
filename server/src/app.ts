@@ -2,7 +2,9 @@ import express from "express";
 import cors from "cors";
 import multer from "multer";
 import { env } from "./config/env";
+import { requireAuth } from "./middleware/auth";
 import { UploadValidationError } from "./middleware/upload";
+import authRouter from "./routes/auth";
 import followUpsRouter from "./routes/followUps";
 import notificationsRouter from "./routes/notifications";
 
@@ -32,8 +34,9 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
+app.use("/api/auth", authRouter);
 app.use("/api/follow-ups", followUpsRouter);
-app.use("/api/notifications", notificationsRouter);
+app.use("/api/notifications", requireAuth, notificationsRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ success: false, message: "Route not found." });
