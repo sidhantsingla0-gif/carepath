@@ -1,8 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   deleteFollowUp,
+  getFollowUp,
   getFollowUps,
+  getNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
   updateFollowUpStep,
+  type AppNotification,
   type FollowUp,
   type FollowUpStatusFilter,
   type FollowUpStep,
@@ -13,6 +18,7 @@ import { FocusAside } from '../components/FocusAside'
 import { FollowUpFormModal } from '../components/FollowUpFormModal'
 import { FollowUpTable } from '../components/FollowUpTable'
 import { Header } from '../components/Header'
+import { NotificationBell } from '../components/NotificationBell'
 import { SummaryCards } from '../components/SummaryCards'
 import { useAuth } from '../context/AuthContext'
 import { filterFollowUps, getStatus, getTodayDate, isOverdue } from '../utils/followUp'
@@ -20,6 +26,7 @@ import { filterFollowUps, getStatus, getTodayDate, isOverdue } from '../utils/fo
 export function StaffDashboard() {
   const { user } = useAuth()
   const firstName = user?.name.trim().split(/\s+/)[0] || 'Sam'
+
   const [followUps, setFollowUps] = useState<FollowUp[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -36,8 +43,30 @@ export function StaffDashboard() {
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const copyTimerRef = useRef<number | null>(null)
 
+  const [notifications, setNotifications] = useState<AppNotification[]>([])
+  const [unreadCount, setUnreadCount] = useState(0)
+  const [isLoadingNotifications, setIsLoadingNotifications] = useState(false)
+  const [notificationsError, setNotificationsError] = useState<string | null>(null)
+
+  const refreshNotifications = useCallback(async () => {
+    setIsLoadingNotifications(true)
+    try {
+      const data = await getNotifications()
+      setNotifications(data.items)
+      setUnreadCount(data.unreadCount)
+      setNotificationsError(null)
+    } catch (error) {
+      setNotificationsError(
+        error instanceof Error ? error.message : 'Could not load notifications.',
+      )
+    } finally {
+      setIsLoadingNotifications(false)
+    }
+  }, [])
+
   useEffect(() => {
     let active = true
+
     getFollowUps()
       .then((data) => {
         if (active) {
@@ -52,6 +81,22 @@ export function StaffDashboard() {
       })
       .finally(() => {
         if (active) setIsLoading(false)
+      })
+
+    getNotifications()
+      .then((data) => {
+        if (active) {
+          setNotifications(data.items)
+          setUnreadCount(data.unreadCount)
+          setNotificationsError(null)
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setNotificationsError(
+            error instanceof Error ? error.message : 'Could not load notifications.',
+          )
+        }
       })
 
     return () => {
@@ -85,6 +130,7 @@ export function StaffDashboard() {
     if (editingFollowUp?._id === updated._id) {
       setEditingFollowUp(updated)
     }
+    void refreshNotifications()
   }
 
   async function handleStepChange(step: FollowUpStep, completed: boolean) {
@@ -114,6 +160,7 @@ export function StaffDashboard() {
         setSelectedFollowUp(null)
       }
       setDeletingFollowUp(null)
+      void refreshNotifications()
     } catch (error) {
       setDeleteError(error instanceof Error ? error.message : 'Could not delete this follow-up.')
     } finally {
@@ -137,9 +184,72 @@ export function StaffDashboard() {
     }
   }
 
+  async function handleMarkNotificationRead(id: string) {
+    try {
+      const updated = await markNotificationRead(id)
+      setNotifications((current) => {
+        const hadUnread = current.some((item) => item._id === id && !item.read)
+        if (hadUnread) {
+          setUnreadCount((count) => Math.max(0, count - 1))
+        }
+        return current.map((item) => (item._id === id ? updated : item))
+      })
+    } catch (error) {
+      setNotificationsError(
+        error instanceof Error ? error.message : 'Could not mark notification as read.',
+      )
+    }
+  }
+
+  async function handleMarkAllNotificationsRead() {
+    try {
+      await markAllNotificationsRead()
+      setNotifications((current) => current.map((item) => ({ ...item, read: true })))
+      setUnreadCount(0)
+      setNotificationsError(null)
+    } catch (error) {
+      setNotificationsError(
+        error instanceof Error ? error.message : 'Could not mark notifications as read.',
+      )
+    }
+  }
+
+  async function handleSelectNotification(notification: AppNotification) {
+    const existing = followUps.find((item) => item._id === notification.followUpId)
+    if (existing) {
+      setProgressError(null)
+      setSelectedFollowUp(existing)
+      return
+    }
+
+    try {
+      const fetched = await getFollowUp(notification.followUpId)
+      setProgressError(null)
+      setSelectedFollowUp(fetched)
+    } catch (error) {
+      setNotificationsError(
+        error instanceof Error ? error.message : 'That follow-up plan is no longer available.',
+      )
+    }
+  }
+
   return (
     <main className="min-h-screen bg-[#f7f8fb] text-[#302f43]" id="overview">
-      <Header mode="staff" />
+      <Header
+        mode="staff"
+        notificationSlot={
+          <NotificationBell
+            notifications={notifications}
+            unreadCount={unreadCount}
+            isLoading={isLoadingNotifications}
+            error={notificationsError}
+            onRefresh={() => void refreshNotifications()}
+            onMarkRead={handleMarkNotificationRead}
+            onMarkAllRead={handleMarkAllNotificationsRead}
+            onSelectNotification={(notification) => void handleSelectNotification(notification)}
+          />
+        }
+      />
 
       <div className="mx-auto max-w-[1320px] px-4 pb-[25px] pt-[29px] md:px-[5vw] md:pt-[43px] lg:px-[76px]">
         <section className="mb-5 flex flex-col items-start justify-between gap-5 md:mb-[27px] md:flex-row md:items-end" aria-labelledby="page-title">
@@ -229,6 +339,7 @@ export function StaffDashboard() {
               syncFollowUp(saved)
             } else {
               setFollowUps((current) => [saved, ...current])
+              void refreshNotifications()
             }
             setIsFormOpen(false)
             setEditingFollowUp(null)

@@ -38,6 +38,27 @@ export type AuthSession = {
   user: AuthUser
 }
 
+export type NotificationType =
+  | 'step_completed'
+  | 'plan_completed'
+  | 'needs_review'
+  | 'attachment_uploaded'
+
+export type AppNotification = {
+  _id: string
+  followUpId: string
+  patientName: string
+  type: NotificationType
+  message: string
+  read: boolean
+  createdAt: string
+}
+
+export type NotificationsResponse = {
+  items: AppNotification[]
+  unreadCount: number
+}
+
 export type FollowUpStatusFilter =
   | 'all'
   | 'active'
@@ -251,4 +272,31 @@ export function getAttachmentUrl(
 ) {
   const suffix = download ? '?download=1' : ''
   return `${API_URL}/follow-ups/${followUpId}/attachments/${attachmentId}${suffix}`
+}
+
+export function getNotifications(params?: {
+  unreadOnly?: boolean
+  limit?: number
+}) {
+  const query = new URLSearchParams()
+  if (params?.unreadOnly !== undefined) {
+    query.set('unreadOnly', String(params.unreadOnly))
+  }
+  if (params?.limit !== undefined) {
+    query.set('limit', String(params.limit))
+  }
+  const suffix = query.toString() ? `?${query.toString()}` : ''
+  return request<NotificationsResponse>(`/notifications${suffix}`)
+}
+
+export function markNotificationRead(id: string) {
+  return request<AppNotification>(`/notifications/${id}/read`, {
+    method: 'PATCH',
+  })
+}
+
+export function markAllNotificationsRead() {
+  return request<{ modifiedCount: number }>('/notifications/read-all', {
+    method: 'POST',
+  })
 }

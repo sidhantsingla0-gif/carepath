@@ -1,12 +1,14 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getInitials } from '../utils/followUp'
 
 type HeaderProps = {
   mode?: 'staff' | 'patient'
+  notificationSlot?: ReactNode
 }
 
-export function Header({ mode = 'staff' }: HeaderProps) {
+export function Header({ mode = 'staff', notificationSlot }: HeaderProps) {
   const { user, signOut } = useAuth()
   const displayName = user?.name ?? 'Sam Carter'
 
@@ -40,6 +42,7 @@ export function Header({ mode = 'staff' }: HeaderProps) {
           </Link>
         ) : (
           <div className="flex items-center gap-3">
+            {notificationSlot}
             <div className="flex items-center gap-2.5">
               <span className="grid size-[34px] place-items-center rounded-full bg-[#e8e3ff] text-[11px] font-bold text-[#5b4ab3]">
                 {getInitials(displayName)}
