@@ -54,7 +54,7 @@ Open `http://localhost:5173` in your browser. The API health check is at `http:/
 1. **MongoDB Atlas**: Ensure your cluster is active and Network Access allows your Render service (`0.0.0.0/0` or Render outbound IPs).
 2. **API on Render** (configured via [`render.yaml`](render.yaml)):
    - Connect this repository to Render (or create a Web Service with **Root Directory** `server`).
-   - Build command: `npm install && npm run build` · Start command: `npm start` · Health check: `/api/health`.
+   - Build command: `npm install --include=dev && npm run build` · Start command: `npm start` · Health check: `/api/health`.
    - Set environment variables: `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET` (≥ 16 characters), and `CLIENT_ORIGIN` (your Vercel URL, e.g., `https://carepath.vercel.app`).
 3. **Frontend on Vercel** (SPA rewrites configured via [`client/vercel.json`](client/vercel.json)):
    - Import this repository in Vercel with **Root Directory** `client`.
