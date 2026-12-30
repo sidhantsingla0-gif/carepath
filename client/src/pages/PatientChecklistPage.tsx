@@ -1,3 +1,4 @@
+import { Calendar, CheckCircle2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getFollowUp, updateFollowUpStep, type FollowUp, type FollowUpStep } from '../api'
@@ -80,40 +81,33 @@ export function PatientChecklistPage() {
   const overdue = followUp ? isOverdue(followUp) : false
 
   return (
-    <main className="min-h-screen bg-[#f7f8fb] text-[#302f43]" id="patient-checklist-page">
+    <main className="min-h-screen bg-slate-50 text-slate-900" id="patient-checklist-page">
       <Header mode="patient" />
 
-      <div className="mx-auto max-w-[720px] px-4 pb-10 pt-7 md:pt-10">
-        <div
-          className="mb-5 rounded-lg border border-[#e9e5ff] bg-[#f8f6ff] px-4 py-3 text-xs leading-relaxed text-[#5b4ab3]"
-          role="note"
-        >
-          <strong className="font-semibold">Learning demo only:</strong> Uses fictional patient details. Carepath does not diagnose, prescribe, or make medical decisions.
-        </div>
-
+      <div className="mx-auto max-w-[720px] px-4 pb-10 pt-7 sm:pt-10">
         {isLoading && (
-          <section className="rounded-[11px] border border-[#e9ebf1] bg-white p-6 text-center shadow-[0_2px_6px_rgba(38,40,66,0.025)]">
-            <p className="m-0 text-xs text-[#9696a5]">Loading your follow-up checklist…</p>
+          <section className="rounded-xl border border-slate-200 bg-white p-8 text-center shadow-2xs">
+            <p className="m-0 text-xs text-slate-500">Loading your follow-up checklist…</p>
           </section>
         )}
 
         {!isLoading && loadError && (
           <section
-            className="rounded-[11px] border border-[#f1d5d5] bg-[#fff7f7] p-6 text-xs text-[#9a4141]"
+            className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-xs text-rose-800"
             role="alert"
           >
-            <h1 className="m-0 text-base font-semibold text-[#7d2e2e]">Checklist unavailable</h1>
+            <h1 className="m-0 text-base font-semibold text-rose-900">Checklist unavailable</h1>
             <p className="mt-2">{loadError}</p>
             <div className="mt-4 flex flex-wrap gap-3">
               <button
-                className="rounded-md border border-[#e4bcbc] bg-white px-3 py-1.5 font-semibold text-[#9a4141] hover:bg-[#fff2f2]"
+                className="rounded-lg border border-rose-200 bg-white px-3 py-1.5 font-medium text-rose-800 hover:bg-rose-100/50"
                 type="button"
                 onClick={() => window.location.reload()}
               >
                 Retry
               </button>
               <Link
-                className="rounded-md bg-[#6b58d3] px-3 py-1.5 font-semibold text-white no-underline hover:bg-[#5845c1]"
+                className="rounded-lg bg-teal-700 px-3 py-1.5 font-medium text-white no-underline hover:bg-teal-800"
                 to="/"
               >
                 Back to staff dashboard
@@ -123,41 +117,48 @@ export function PatientChecklistPage() {
         )}
 
         {!isLoading && !loadError && followUp && status && (
-          <article className="rounded-[11px] border border-[#e9ebf1] bg-white p-5 shadow-[0_2px_6px_rgba(38,40,66,0.025)] sm:p-7">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#f0f0f4] pb-5">
+          <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-7">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-5">
               <div>
-                <p className="mb-1 text-[10px] font-bold tracking-[1.1px] text-[#8b8b9e]">
-                  PATIENT FOLLOW-UP PLAN
+                <p className="mb-1 text-xs font-medium text-slate-500">
+                  Follow-up checklist
                 </p>
-                <h1 className="m-0 text-xl font-semibold tracking-[-0.4px] text-[#27263d] sm:text-2xl">
+                <h1 className="m-0 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
                   {followUp.patientName}
                 </h1>
-                <p className="mt-1 text-sm text-[#676879]">{followUp.care}</p>
+                <p className="mb-0 mt-1 text-sm text-slate-600">{followUp.care}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-semibold ${getStatusBadgeClass(status)}`}>
+                <span className={`inline-flex items-center rounded-md px-2.5 py-1 text-xs font-medium ${getStatusBadgeClass(status)}`}>
                   {status}
                 </span>
                 {overdue && (
-                  <span className="inline-block rounded-full bg-[#fff0f0] px-2.5 py-1 text-[11px] font-semibold text-[#b43c3c]">
+                  <span className="inline-flex items-center rounded-md bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 ring-1 ring-inset ring-rose-200">
                     Overdue
                   </span>
                 )}
               </div>
             </div>
 
-            <div className="my-5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#676879]">
-              <span>
-                Due: <strong className={overdue ? 'text-[#b43c3c]' : 'text-[#302f43]'}>{getDueLabel(followUp.dueDate)}</strong> ({followUp.dueDate})
+            <div className="my-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="size-3.5 text-slate-400" aria-hidden="true" />
+                <span>
+                  Due{' '}
+                  <strong className={overdue ? 'text-rose-700' : 'text-slate-900'}>
+                    {getDueLabel(followUp.dueDate)}
+                  </strong>{' '}
+                  ({followUp.dueDate})
+                </span>
               </span>
-              <span aria-live="polite">
+              <span className="tabular-nums font-medium text-slate-700" aria-live="polite">
                 {completedSteps} of {totalSteps} steps completed
               </span>
             </div>
 
-            <div className="mb-6 h-2 w-full overflow-hidden rounded-full bg-[#efeff4]" aria-hidden="true">
+            <div className="mb-6 h-2 w-full overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
               <div
-                className="h-full rounded-full bg-[#8c79e4] transition-all"
+                className="h-full rounded-full bg-teal-600 transition-all"
                 style={{ width: `${totalSteps > 0 ? (completedSteps / totalSteps) * 100 : 0}%` }}
               />
             </div>
@@ -166,24 +167,28 @@ export function PatientChecklistPage() {
               {followUp.steps.map((step, index) => (
                 <label
                   key={step._id}
-                  className={`flex cursor-pointer items-start gap-3 rounded-lg border px-3.5 py-3.5 transition-colors ${
+                  className={`flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3.5 transition-colors ${
                     step.completed
-                      ? 'border-[#dcefe5] bg-[#f6fbf8]'
-                      : 'border-[#e9ebf1] bg-white hover:border-[#d6d2f5]'
+                      ? 'border-emerald-200 bg-emerald-50/50'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
                   }`}
                 >
                   <input
-                    className="mt-0.5 size-4 accent-[#6b58d3]"
+                    className="mt-0.5 size-4 accent-teal-700"
                     type="checkbox"
                     checked={step.completed}
                     disabled={updatingStepId !== null}
                     onChange={(event) => void handleStepChange(step, event.target.checked)}
                   />
-                  <span className="grid gap-1">
-                    <span className="text-[10px] font-bold tracking-wide text-[#a0a0ae]">
-                      STEP {index + 1}
+                  <span className="grid gap-0.5">
+                    <span className="text-[11px] font-medium text-slate-400">
+                      Step {index + 1}
                     </span>
-                    <span className={`text-sm ${step.completed ? 'text-[#7c8e83] line-through' : 'text-[#302f43]'}`}>
+                    <span
+                      className={`text-sm ${
+                        step.completed ? 'text-slate-500 line-through' : 'text-slate-900'
+                      }`}
+                    >
                       {step.label}
                     </span>
                   </span>
@@ -192,18 +197,19 @@ export function PatientChecklistPage() {
             </div>
 
             {status === 'Completed' && (
-              <div className="mt-5 rounded-lg border border-[#dcefe5] bg-[#f6fbf8] px-4 py-3 text-xs font-semibold text-[#348064]">
-                All checklist steps are complete. Clinic staff can see your progress on the dashboard.
+              <div className="mt-5 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
+                <CheckCircle2 className="size-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                <span>All checklist steps are complete. Your coordinator can view this status.</span>
               </div>
             )}
 
             {progressError && (
-              <p className="mt-4 rounded-md bg-[#fff7f7] px-3 py-2 text-xs text-[#9a4141]" role="alert">
+              <p className="mb-0 mt-4 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700" role="alert">
                 {progressError}
               </p>
             )}
 
-            <div className="mt-6 border-t border-[#f0f0f4] pt-5">
+            <div className="mt-6 border-t border-slate-100 pt-5">
               <AttachmentSection
                 followUpId={followUp._id}
                 attachments={followUp.attachments ?? []}
@@ -212,9 +218,11 @@ export function PatientChecklistPage() {
           </article>
         )}
 
-        <footer className="mt-5 flex flex-col gap-1 text-[10px] text-[#a0a1ae] sm:flex-row sm:justify-between">
-          <span>Carepath · Patient checklist view</span>
-          <span>Learning demo — fictional data only</span>
+        <footer className="mt-5 flex flex-col gap-1 border-t border-slate-200 pt-4 text-xs text-slate-500 sm:flex-row sm:justify-between">
+          <span>Carepath · Patient checklist</span>
+          <span>
+            Fictional sample data — Carepath does not diagnose, prescribe, or make medical decisions.
+          </span>
         </footer>
       </div>
     </main>

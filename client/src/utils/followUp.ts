@@ -113,13 +113,13 @@ export function filterFollowUps(
 export function getStatusBadgeClass(status: FollowUpStatus): string {
   switch (status) {
     case 'Needs review':
-      return 'bg-[#fff5e3] text-[#a36a13]'
+      return 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200'
     case 'In progress':
-      return 'bg-[#f0edff] text-[#5e51ad]'
+      return 'bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-200'
     case 'Completed':
-      return 'bg-[#e9f7ef] text-[#348064]'
+      return 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200'
     case 'On track':
-      return 'bg-[#edf4ff] text-[#5275a9]'
+      return 'bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-200'
   }
 }
 

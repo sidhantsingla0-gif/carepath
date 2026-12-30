@@ -1,16 +1,17 @@
+import { Bell, RefreshCw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { AppNotification, NotificationType } from '../api'
 
 function getNotificationBadge(type: NotificationType): { label: string; className: string } {
   switch (type) {
     case 'plan_completed':
-      return { label: 'Completed', className: 'bg-[#e9f7ef] text-[#348064]' }
+      return { label: 'Completed', className: 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200' }
     case 'needs_review':
-      return { label: 'Needs review', className: 'bg-[#fff5e3] text-[#a36a13]' }
+      return { label: 'Needs review', className: 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200' }
     case 'attachment_uploaded':
-      return { label: 'Document', className: 'bg-[#edf4ff] text-[#5275a9]' }
+      return { label: 'Document', className: 'bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-200' }
     case 'step_completed':
-      return { label: 'Progress', className: 'bg-[#f0edff] text-[#5e51ad]' }
+      return { label: 'Progress', className: 'bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-200' }
   }
 }
 
@@ -107,14 +108,11 @@ export function NotificationBell({
             ? `Notifications (${unreadCount} unread)`
             : 'Notifications'
         }
-        className="relative grid size-[34px] place-items-center rounded-lg border border-[#e4e5ec] bg-white text-[#48475a] hover:bg-[#f7f8fb]"
+        className="relative grid size-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
       >
-        <svg className="size-[17px] stroke-current stroke-[1.8]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M15 17h5l-1.4-1.4a2 2 0 0 1-.6-1.4V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M9.5 17a2.5 2.5 0 0 0 5 0" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <Bell className="size-4" aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="absolute -right-1.5 -top-1.5 grid min-w-[18px] place-items-center rounded-full bg-[#6b58d3] px-1 py-0.5 text-[9px] font-bold leading-none text-white">
+          <span className="absolute -right-1.5 -top-1.5 grid min-w-[18px] place-items-center rounded-full bg-teal-700 px-1 py-0.5 text-[10px] font-semibold leading-none text-white">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
@@ -122,30 +120,31 @@ export function NotificationBell({
 
       {isOpen && (
         <section
-          className="absolute right-0 z-20 mt-2 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-[#e9ebf1] bg-white shadow-xl"
+          className="absolute right-0 z-20 mt-2 w-[min(370px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg"
           aria-label="Staff notifications"
         >
-          <div className="flex items-center justify-between gap-2 border-b border-[#f0f0f4] px-4 py-3">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
             <div>
-              <h2 className="m-0 text-xs font-semibold text-[#27263d]">Notifications</h2>
-              <p className="m-0 text-[10px] text-[#9696a5]">
+              <h2 className="m-0 text-sm font-semibold text-slate-900">Notifications</h2>
+              <p className="m-0 text-xs text-slate-500">
                 {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={onRefresh}
                 disabled={isLoading}
-                className="rounded px-2 py-1 text-[10px] font-semibold text-[#676879] hover:bg-[#f7f8fb] disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-50"
               >
-                {isLoading ? 'Syncing…' : 'Refresh'}
+                <RefreshCw className={`size-3 ${isLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
+                <span>Refresh</span>
               </button>
               <button
                 type="button"
                 onClick={() => void handleMarkAllClick()}
                 disabled={unreadCount === 0 || isMarkingAll}
-                className="rounded bg-[#f4f2ff] px-2 py-1 text-[10px] font-semibold text-[#6b58d3] hover:bg-[#eeeaff] disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-md bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-800 hover:bg-teal-100 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isMarkingAll ? 'Marking…' : 'Mark all read'}
               </button>
@@ -153,7 +152,7 @@ export function NotificationBell({
           </div>
 
           {error && (
-            <p className="m-3 rounded-md bg-[#fff7f7] px-3 py-2 text-[11px] text-[#9a4141]" role="alert">
+            <p className="m-3 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700" role="alert">
               {error}
             </p>
           )}
@@ -161,21 +160,21 @@ export function NotificationBell({
           <div className="max-h-[340px] overflow-y-auto">
             {!isLoading && notifications.length === 0 && !error && (
               <div className="px-4 py-8 text-center">
-                <p className="m-0 text-xs font-semibold text-[#48475a]">No notifications yet</p>
-                <p className="mt-1 text-[11px] text-[#9696a5]">
+                <p className="m-0 text-xs font-medium text-slate-700">No notifications yet</p>
+                <p className="mb-0 mt-1 text-xs text-slate-500">
                   Patient checklist completions, document uploads, and review flags appear here.
                 </p>
               </div>
             )}
 
             {notifications.length > 0 && (
-              <ul className="m-0 divide-y divide-[#f0f0f4] p-0 list-none">
+              <ul className="m-0 list-none divide-y divide-slate-100 p-0">
                 {notifications.map((item) => {
                   const badge = getNotificationBadge(item.type)
                   return (
                     <li
                       key={item._id}
-                      className={item.read ? 'bg-white' : 'bg-[#faf9ff]'}
+                      className={item.read ? 'bg-white' : 'bg-teal-50/40'}
                     >
                       <div className="flex items-start justify-between gap-2 px-4 py-3">
                         <button
@@ -191,16 +190,16 @@ export function NotificationBell({
                         >
                           <div className="mb-1 flex items-center gap-1.5">
                             {!item.read && (
-                              <span className="size-1.5 shrink-0 rounded-full bg-[#6b58d3]" aria-label="Unread" />
+                              <span className="size-1.5 shrink-0 rounded-full bg-teal-600" aria-label="Unread" />
                             )}
-                            <span className={`rounded-full px-1.5 py-0.5 text-[9px] font-semibold ${badge.className}`}>
+                            <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${badge.className}`}>
                               {badge.label}
                             </span>
-                            <span className="text-[10px] text-[#9696a5]">
+                            <span className="text-[11px] text-slate-400">
                               {formatNotificationTime(item.createdAt, nowMs)}
                             </span>
                           </div>
-                          <p className="m-0 text-xs leading-snug text-[#302f43] hover:text-[#6b58d3]">
+                          <p className="m-0 text-[13px] leading-snug text-slate-700 hover:text-teal-800">
                             {item.message}
                           </p>
                         </button>
@@ -208,7 +207,7 @@ export function NotificationBell({
                           <button
                             type="button"
                             onClick={() => void onMarkRead(item._id)}
-                            className="shrink-0 rounded border border-[#e9e5ff] bg-white px-1.5 py-1 text-[9px] font-semibold text-[#6b58d3] hover:bg-[#f8f6ff]"
+                            className="shrink-0 rounded border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
                             aria-label={`Mark notification for ${item.patientName} as read`}
                           >
                             Mark read

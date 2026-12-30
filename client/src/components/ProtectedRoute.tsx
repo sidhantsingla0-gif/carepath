@@ -7,8 +7,8 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
   if (isCheckingAuth) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#f7f8fb] px-4 text-[#302f43]">
-        <p className="m-0 rounded-[11px] border border-[#e9ebf1] bg-white px-6 py-4 text-xs text-[#858697] shadow-[0_2px_6px_rgba(38,40,66,0.025)]">
+      <main className="grid min-h-screen place-items-center bg-slate-50 px-4 text-slate-900">
+        <p className="m-0 rounded-xl border border-slate-200 bg-white px-6 py-4 text-xs text-slate-500 shadow-2xs">
           Checking staff session…
         </p>
       </main>

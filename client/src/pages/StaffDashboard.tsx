@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   deleteFollowUp,
@@ -234,7 +235,7 @@ export function StaffDashboard() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f8fb] text-[#302f43]" id="overview">
+    <main className="min-h-screen bg-slate-50 text-slate-900" id="overview">
       <Header
         mode="staff"
         notificationSlot={
@@ -251,31 +252,49 @@ export function StaffDashboard() {
         }
       />
 
-      <div className="mx-auto max-w-[1320px] px-4 pb-[25px] pt-[29px] md:px-[5vw] md:pt-[43px] lg:px-[76px]">
-        <section className="mb-5 flex flex-col items-start justify-between gap-5 md:mb-[27px] md:flex-row md:items-end" aria-labelledby="page-title">
+      <div className="mx-auto max-w-[1320px] px-4 pb-8 pt-7 sm:px-6 lg:px-10 lg:pt-9">
+        <section
+          className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end"
+          aria-labelledby="page-title"
+        >
           <div>
-            <p className="mb-2.5 text-[10px] font-bold tracking-[1.15px] text-[#8b8b9e]">{today.toUpperCase()}</p>
-            <h1 className="m-0 text-[26px] font-semibold tracking-[-1.05px] text-[#27263d] md:text-[31px]" id="page-title">
-              Good morning, {firstName} <span className="align-[3px] text-xl text-[#8a77e8]" aria-hidden="true">✳</span>
+            <p className="mb-1 text-xs font-medium text-slate-500">{today}</p>
+            <h1
+              className="m-0 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]"
+              id="page-title"
+            >
+              Good morning, {firstName}
             </h1>
-            <p className="mt-2 text-[13px] text-[#858697]">Here’s a look at how your patients are doing.</p>
+            <p className="mb-0 mt-1 text-sm text-slate-600">
+              Coordinate post-visit checklists, instruction handouts, and review flags.
+            </p>
           </div>
           <button
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-0 bg-[#6b58d3] px-[15px] py-[11px] text-xs font-semibold text-white hover:bg-[#5845c1] md:w-auto"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-teal-800 sm:w-auto"
             type="button"
             onClick={() => {
               setEditingFollowUp(null)
               setIsFormOpen(true)
             }}
           >
-            <span className="text-lg leading-3" aria-hidden="true">＋</span> New follow-up
+            <Plus className="size-4" aria-hidden="true" />
+            <span>New follow-up</span>
           </button>
         </section>
 
         {loadError && (
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#f1d5d5] bg-[#fff7f7] px-4 py-3 text-xs text-[#9a4141]" role="alert">
-            <span>{loadError} Configure MongoDB and the API to load saved follow-ups.</span>
-            <button className="font-semibold underline" type="button" onClick={() => window.location.reload()}>Retry</button>
+          <div
+            className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800"
+            role="alert"
+          >
+            <span>{loadError}</span>
+            <button
+              className="font-semibold underline"
+              type="button"
+              onClick={() => window.location.reload()}
+            >
+              Retry
+            </button>
           </div>
         )}
 
@@ -288,7 +307,10 @@ export function StaffDashboard() {
           completedCount={completedCount}
         />
 
-        <section className="grid grid-cols-1 items-start gap-4 min-[1051px]:grid-cols-[minmax(0,1fr)_260px]" aria-label="Follow-up overview">
+        <section
+          className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]"
+          aria-label="Follow-up overview"
+        >
           <FollowUpTable
             followUps={filteredFollowUps}
             totalCount={followUps.length}
@@ -317,12 +339,19 @@ export function StaffDashboard() {
               setDeletingFollowUp(followUp)
             }}
           />
-          <FocusAside needsReviewCount={needsReviewCount} />
+          <FocusAside
+            followUps={followUps}
+            needsReviewCount={needsReviewCount}
+            onOpenChecklist={(followUp) => {
+              setProgressError(null)
+              setSelectedFollowUp(followUp)
+            }}
+          />
         </section>
 
-        <footer className="mt-[19px] flex flex-col gap-[5px] text-[9px] text-[#a0a1ae] md:flex-row md:justify-between md:gap-[14px]">
-          <span>Carepath <span className="px-[3px]" aria-hidden="true">·</span> Follow-up workspace</span>
-          <span>Learning demo — no real patient data</span>
+        <footer className="mt-6 flex flex-col gap-1 border-t border-slate-200 pt-4 text-xs text-slate-500 sm:flex-row sm:justify-between">
+          <span>Carepath · Clinic follow-up coordination</span>
+          <span>Fictional data only — not for real patient records or clinical decisions</span>
         </footer>
       </div>
 

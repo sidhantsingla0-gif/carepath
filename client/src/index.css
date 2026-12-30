@@ -16,11 +16,14 @@
     min-width: 360px;
     min-height: 100vh;
     margin: 0;
+    background-color: #f8fafc;
+    color: #0f172a;
   }
 
   button:focus-visible,
-  a:focus-visible {
-    outline: 3px solid #aa9ef1;
-    outline-offset: 3px;
+  a:focus-visible,
+  input:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
   }
 }

@@ -57,14 +57,14 @@ export function ModalFrame({
 
   return (
     <div
-      className="fixed inset-0 z-10 flex items-center justify-center overflow-y-auto bg-[#24233a]/40 p-4"
+      className="fixed inset-0 z-30 flex items-center justify-center overflow-y-auto bg-slate-900/45 p-4 backdrop-blur-[1px]"
       role="presentation"
       onMouseDown={handleBackdropMouseDown}
     >
       <section
         ref={dialogRef}
         tabIndex={-1}
-        className={`my-auto max-h-[calc(100vh-32px)] w-full ${maxWidthClass} overflow-y-auto rounded-xl bg-white p-5 shadow-xl outline-none sm:p-7`}
+        className={`my-auto max-h-[calc(100vh-32px)] w-full ${maxWidthClass} overflow-y-auto rounded-xl border border-slate-200 bg-white p-5 shadow-xl outline-none sm:p-6`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

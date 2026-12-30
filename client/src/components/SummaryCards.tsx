@@ -1,31 +1,35 @@
+import {
+  Activity,
+  CheckCircle2,
+  ClipboardCheck,
+  ClockAlert,
+  type LucideIcon,
+} from 'lucide-react'
+
 type SummaryCardProps = {
-  icon: string
-  iconClass: string
-  caption: string
+  Icon: LucideIcon
+  iconWrapClass: string
   label: string
   value: number
   note: string
-  captionClass?: string
 }
 
-export function SummaryCard({
-  icon,
-  iconClass,
-  caption,
-  label,
-  value,
-  note,
-  captionClass = 'text-[#9999a8]',
-}: SummaryCardProps) {
+function SummaryCard({ Icon, iconWrapClass, label, value, note }: SummaryCardProps) {
   return (
-    <article className="min-h-[136px] rounded-[11px] border border-[#e9ebf1] bg-white p-[13px] shadow-[0_2px_6px_rgba(38,40,66,0.025)] lg:min-h-[151px] lg:p-[16px_18px_15px]">
-      <div className="mb-[13px] flex items-center justify-between">
-        <span className={`grid size-[29px] place-items-center rounded-lg text-sm font-bold ${iconClass}`} aria-hidden="true">{icon}</span>
-        <span className={`max-w-[90px] text-right text-[10px] ${captionClass}`}>{caption}</span>
+    <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-slate-500">{label}</span>
+        <span
+          className={`grid size-8 shrink-0 place-items-center rounded-lg ${iconWrapClass}`}
+          aria-hidden="true"
+        >
+          <Icon className="size-4" />
+        </span>
       </div>
-      <p className="mb-1 text-[11px] text-[#858697]">{label}</p>
-      <p className="m-0 text-[25px] font-bold leading-tight tracking-[-0.8px] text-[#29283f]">{value}</p>
-      <p className="mt-[5px] text-[10px] text-[#a0a0af]">{note}</p>
+      <p className="mb-0 mt-2.5 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 sm:text-[28px]">
+        {value}
+      </p>
+      <p className="mb-0 mt-1 text-xs text-slate-500">{note}</p>
     </article>
   )
 }
@@ -50,14 +54,38 @@ export function SummaryCards({
   const dueTodayNote =
     overdueCount > 0
       ? `${overdueCount} overdue · ${needsReviewCount} for review`
-      : `${needsReviewCount} awaiting staff review`
+      : `${needsReviewCount} awaiting review`
 
   return (
-    <section className="mb-5 grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-[15px]" aria-label="Follow-up summary">
-      <SummaryCard icon="↗" iconClass="bg-[#f0edff] text-[#6954d5]" caption="In your workspace" label="Active follow-ups" value={activeCount} note="Open care plans" />
-      <SummaryCard icon="!" iconClass="bg-[#fff4df] text-[#bd7d1b]" caption="Needs attention" captionClass="text-[#b27b27]" label="Due today" value={dueTodayCount} note={dueTodayNote} />
-      <SummaryCard icon="✓" iconClass="bg-[#e6f7ef] text-[#318b69]" caption="Looking good" label="On track" value={onTrackCount} note="Not started yet" />
-      <SummaryCard icon="♡" iconClass="bg-[#eaf2ff] text-[#4677c6]" caption="All time" label="Completed" value={completedCount} note="Plans finished" />
+    <section className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" aria-label="Follow-up summary">
+      <SummaryCard
+        Icon={Activity}
+        iconWrapClass="bg-teal-50 text-teal-700"
+        label="Active plans"
+        value={activeCount}
+        note="Currently in progress"
+      />
+      <SummaryCard
+        Icon={ClockAlert}
+        iconWrapClass="bg-amber-50 text-amber-700"
+        label="Due today"
+        value={dueTodayCount}
+        note={dueTodayNote}
+      />
+      <SummaryCard
+        Icon={ClipboardCheck}
+        iconWrapClass="bg-slate-100 text-slate-700"
+        label="On track"
+        value={onTrackCount}
+        note="Not started yet"
+      />
+      <SummaryCard
+        Icon={CheckCircle2}
+        iconWrapClass="bg-emerald-50 text-emerald-700"
+        label="Completed"
+        value={completedCount}
+        note="All steps finished"
+      />
     </section>
   )
 }

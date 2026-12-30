@@ -1,3 +1,4 @@
+import { Download, Eye, FileText, Plus, Trash2 } from 'lucide-react'
 import { useRef, useState, type ChangeEvent } from 'react'
 import {
   deleteAttachment,
@@ -93,11 +94,11 @@ export function AttachmentSection({
     <section className="grid gap-3" aria-label="Care documents">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="m-0 text-xs font-bold tracking-[0.8px] text-[#8b8b9e]">
-            CARE DOCUMENTS ({attachments.length})
+          <h3 className="m-0 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Care documents ({attachments.length})
           </h3>
           {editable && (
-            <p className="mt-0.5 text-[10px] text-[#9696a5]">
+            <p className="mb-0 mt-0.5 text-xs text-slate-500">
               PDF, PNG, or JPEG up to 5 MB (max {MAX_ATTACHMENTS_PER_PLAN}).
             </p>
           )}
@@ -114,19 +115,20 @@ export function AttachmentSection({
               aria-label="Upload care document"
             />
             <button
-              className="rounded-md border border-[#e9e5ff] bg-[#f8f6ff] px-3 py-1.5 text-[11px] font-semibold text-[#6b58d3] hover:bg-[#eeeaff] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-medium text-teal-800 transition-colors hover:bg-teal-100 disabled:cursor-not-allowed disabled:opacity-50"
               type="button"
               disabled={isBusy || attachments.length >= MAX_ATTACHMENTS_PER_PLAN}
               onClick={() => inputRef.current?.click()}
             >
-              {isUploading ? 'Uploading…' : '＋ Upload document'}
+              <Plus className="size-3.5" aria-hidden="true" />
+              <span>{isUploading ? 'Uploading…' : 'Upload document'}</span>
             </button>
           </div>
         )}
       </div>
 
       {attachments.length === 0 ? (
-        <p className="m-0 rounded-lg border border-dashed border-[#e4e5ec] bg-[#fafafd] px-3 py-3 text-xs text-[#9696a5]">
+        <p className="m-0 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-3 text-xs text-slate-500">
           No documents attached to this plan yet.
         </p>
       ) : (
@@ -134,46 +136,49 @@ export function AttachmentSection({
           {attachments.map((attachment) => (
             <li
               key={attachment._id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#e9ebf1] bg-[#fafafd] px-3 py-2.5"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2.5"
             >
               <div className="flex min-w-0 items-center gap-2.5">
-                <span className="shrink-0 rounded bg-[#eeeaff] px-1.5 py-0.5 text-[9px] font-bold text-[#6853d6]">
-                  {getTypeLabel(attachment.contentType)}
+                <span className="grid size-7 shrink-0 place-items-center rounded-md bg-white text-teal-700 ring-1 ring-slate-200">
+                  <FileText className="size-3.5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <p className="m-0 truncate text-xs font-semibold text-[#302f43]">
+                  <p className="m-0 truncate text-xs font-medium text-slate-900">
                     {attachment.fileName}
                   </p>
-                  <p className="m-0 text-[10px] text-[#9696a5]">
-                    {formatFileSize(attachment.size)}
+                  <p className="m-0 text-[11px] text-slate-500">
+                    {getTypeLabel(attachment.contentType)} · {formatFileSize(attachment.size)}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-1.5">
                 <a
-                  className="rounded border border-[#e4e5ec] bg-white px-2 py-1 text-[10px] font-semibold text-[#48475a] no-underline hover:bg-[#f7f8fb]"
+                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 no-underline hover:bg-slate-50"
                   href={getAttachmentUrl(followUpId, attachment._id, false)}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  View
+                  <Eye className="size-3 text-slate-400" aria-hidden="true" />
+                  <span>View</span>
                 </a>
                 <a
-                  className="rounded border border-[#e9e5ff] bg-white px-2 py-1 text-[10px] font-semibold text-[#6b58d3] no-underline hover:bg-[#f8f6ff]"
+                  className="inline-flex items-center gap-1 rounded-md border border-teal-200 bg-white px-2 py-1 text-xs font-medium text-teal-800 no-underline hover:bg-teal-50"
                   href={getAttachmentUrl(followUpId, attachment._id, true)}
                   download={attachment.fileName}
                 >
-                  Download
+                  <Download className="size-3" aria-hidden="true" />
+                  <span>Download</span>
                 </a>
                 {editable && (
                   <button
-                    className="rounded border border-[#f1d5d5] bg-white px-2 py-1 text-[10px] font-semibold text-[#9a4141] hover:bg-[#fff7f7] disabled:cursor-wait disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-rose-700 hover:border-rose-200 hover:bg-rose-50 disabled:cursor-wait disabled:opacity-50"
                     type="button"
                     disabled={isBusy}
                     onClick={() => void handleDelete(attachment._id)}
                     aria-label={`Remove ${attachment.fileName}`}
                   >
-                    {deletingId === attachment._id ? 'Removing…' : 'Remove'}
+                    <Trash2 className="size-3" aria-hidden="true" />
+                    <span>{deletingId === attachment._id ? 'Removing…' : 'Remove'}</span>
                   </button>
                 )}
               </div>
@@ -183,7 +188,7 @@ export function AttachmentSection({
       )}
 
       {error && (
-        <p className="m-0 rounded-md bg-[#fff7f7] px-3 py-2 text-xs text-[#9a4141]" role="alert">
+        <p className="m-0 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700" role="alert">
           {error}
         </p>
       )}

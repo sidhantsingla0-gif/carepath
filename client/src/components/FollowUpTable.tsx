@@ -1,3 +1,4 @@
+import { Check, ExternalLink, Link2, Paperclip, Pencil, Search, Trash2, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { FollowUp, FollowUpStatusFilter } from '../api'
 import {
@@ -54,19 +55,32 @@ export function FollowUpTable({
   const countLabel = hasActiveFilters ? `${followUps.length} of ${totalCount}` : `${totalCount} total`
 
   return (
-    <article className="min-w-0 overflow-hidden rounded-[11px] border border-[#e9ebf1] bg-white shadow-[0_2px_6px_rgba(38,40,66,0.025)]" id="follow-ups">
-      <div className="flex items-center justify-between gap-4 px-4 py-4 md:px-5 md:pb-3 md:pt-[19px]">
+    <article
+      className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs"
+      id="follow-ups"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
         <div>
-          <h2 className="m-0 text-[15px] font-semibold tracking-[-0.2px] text-[#302f43]">Follow-up queue</h2>
-          <p className="mt-[5px] text-[11px] text-[#9696a5]">Create plans and keep track of each patient’s checklist.</p>
+          <h2 className="m-0 text-base font-semibold tracking-tight text-slate-900">
+            Follow-up queue
+          </h2>
+          <p className="mb-0 mt-0.5 text-xs text-slate-500">
+            Track checklist progress, documents, and review status.
+          </p>
         </div>
-        <span className="shrink-0 rounded-full bg-[#f4f2ff] px-2.5 py-1 text-[10px] font-medium text-[#6954d5]">{countLabel}</span>
+        <span className="shrink-0 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium tabular-nums text-slate-700">
+          {countLabel}
+        </span>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-[#f4f5f8] px-4 py-3 md:px-5">
+      <div className="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/50 px-4 py-3 sm:px-5">
         <div className="relative">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+            aria-hidden="true"
+          />
           <input
-            className="w-full rounded-lg border border-[#e4e5ec] bg-[#fafafd] py-2 pl-3 pr-8 text-xs text-[#302f43] placeholder-[#9b9cab] outline-none focus:border-[#8c79e4] focus:bg-white"
+            className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-9 text-[13px] text-slate-900 placeholder-slate-400 outline-none focus:border-teal-700"
             type="search"
             value={searchQuery}
             onChange={(event) => onSearchQueryChange(event.target.value)}
@@ -75,12 +89,12 @@ export function FollowUpTable({
           />
           {searchQuery && (
             <button
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded px-1.5 py-0.5 text-xs text-[#8b8b9e] hover:bg-[#efeff6] hover:text-[#302f43]"
+              className="absolute right-2 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-700"
               type="button"
               onClick={() => onSearchQueryChange('')}
               aria-label="Clear search"
             >
-              ×
+              <X className="size-3.5" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -93,10 +107,10 @@ export function FollowUpTable({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => onStatusFilterChange(option.value)}
-                className={`rounded-full px-2.5 py-1 text-[10px] font-semibold transition-colors ${
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                   isSelected
-                    ? 'bg-[#6b58d3] text-white'
-                    : 'bg-[#f4f5f9] text-[#676879] hover:bg-[#eaeaf2]'
+                    ? 'bg-teal-700 text-white'
+                    : 'bg-white text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-slate-100'
                 }`}
               >
                 {option.label}
@@ -108,17 +122,17 @@ export function FollowUpTable({
 
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left whitespace-nowrap">
-          <thead className="bg-[#fafafd]">
+          <thead className="border-y border-slate-200 bg-slate-50">
             <tr>
-              <th className="h-[34px] pl-[14px] text-[9px] font-bold tracking-[0.55px] text-[#a1a1af] md:pl-5" scope="col">PATIENT</th>
-              <th className="h-[34px] text-[9px] font-bold tracking-[0.55px] text-[#a1a1af]" scope="col">NEXT STEP</th>
-              <th className="h-[34px] text-[9px] font-bold tracking-[0.55px] text-[#a1a1af]" scope="col">PROGRESS</th>
-              <th className="h-[34px] text-[9px] font-bold tracking-[0.55px] text-[#a1a1af]" scope="col">STATUS</th>
-              <th className="h-[34px] pr-[14px] text-[9px] font-bold tracking-[0.55px] text-[#a1a1af] md:pr-[17px]" scope="col">DUE</th>
-              <th className="h-[34px] pr-[14px] text-right text-[9px] font-bold tracking-[0.55px] text-[#a1a1af] md:pr-5" scope="col"><span className="sr-only">ACTIONS</span></th>
+              <th className="py-2.5 pl-4 pr-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 sm:pl-5" scope="col">Patient</th>
+              <th className="px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500" scope="col">Next step</th>
+              <th className="px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500" scope="col">Progress</th>
+              <th className="px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500" scope="col">Status</th>
+              <th className="px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500" scope="col">Due</th>
+              <th className="py-2.5 pl-3 pr-4 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500 sm:pr-5" scope="col"><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-slate-100">
             {followUps.map((followUp) => {
               const completedSteps = followUp.steps.filter((step) => step.completed).length
               const nextStep = followUp.steps.find((step) => !step.completed)
@@ -126,53 +140,69 @@ export function FollowUpTable({
               const statusClass = getStatusBadgeClass(status)
               const overdue = isOverdue(followUp)
               const isCopied = copiedId === followUp._id
+              const docCount = followUp.attachments?.length ?? 0
 
               return (
-                <tr key={followUp._id}>
-                  <td className="h-[66px] border-b border-[#f0f0f4] pl-[14px] text-[10px] text-[#676879] md:pl-5">
-                    <div className="flex items-center gap-[9px]">
-                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#eeeaff] text-[9px] font-bold text-[#6656bb]">
+                <tr key={followUp._id} className="transition-colors hover:bg-slate-50/70">
+                  <td className="py-3.5 pl-4 pr-3 sm:pl-5">
+                    <div className="flex items-center gap-3">
+                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-semibold text-slate-700">
                         {getInitials(followUp.patientName)}
                       </span>
-                      <span className="grid gap-[3px]">
-                        <strong className="text-[10px] font-semibold text-[#363548]">{followUp.patientName}</strong>
-                        <span className="text-[9px] text-[#a0a0ae]">
-                          {followUp.care}
-                          {(followUp.attachments?.length ?? 0) > 0 && (
-                            <span className="ml-1.5 rounded bg-[#f4f2ff] px-1.5 py-0.5 text-[8px] font-semibold text-[#6853d6]">
-                              {followUp.attachments!.length} {followUp.attachments!.length === 1 ? 'doc' : 'docs'}
+                      <div className="grid gap-0.5">
+                        <strong className="text-[13px] font-semibold text-slate-900">
+                          {followUp.patientName}
+                        </strong>
+                        <span className="flex items-center gap-1.5 text-xs text-slate-500">
+                          <span>{followUp.care}</span>
+                          {docCount > 0 && (
+                            <span className="inline-flex items-center gap-0.5 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">
+                              <Paperclip className="size-3" aria-hidden="true" />
+                              {docCount}
                             </span>
                           )}
                         </span>
-                      </span>
+                      </div>
                     </div>
                   </td>
-                  <td className="h-[66px] border-b border-[#f0f0f4] pr-[13px] text-[10px] text-[#676879]">{nextStep?.label ?? 'All steps complete'}</td>
-                  <td className="h-[66px] border-b border-[#f0f0f4] text-[10px] text-[#676879]">
-                    <div className="flex items-center gap-[7px] text-[9px] text-[#9191a0]" aria-label={`${completedSteps} of ${followUp.steps.length} steps complete`}>
-                      <span className="h-[5px] w-[49px] overflow-hidden rounded-full bg-[#efeff4]">
-                        <span className="block h-full rounded-full bg-[#8c79e4]" style={{ width: `${(completedSteps / followUp.steps.length) * 100}%` }} />
+                  <td className="max-w-[220px] truncate px-3 py-3.5 text-[13px] text-slate-600">
+                    {nextStep?.label ?? 'All steps complete'}
+                  </td>
+                  <td className="px-3 py-3.5">
+                    <div
+                      className="flex items-center gap-2 text-xs tabular-nums text-slate-600"
+                      aria-label={`${completedSteps} of ${followUp.steps.length} steps complete`}
+                    >
+                      <span className="h-1.5 w-14 overflow-hidden rounded-full bg-slate-200">
+                        <span
+                          className="block h-full rounded-full bg-teal-600"
+                          style={{ width: `${(completedSteps / followUp.steps.length) * 100}%` }}
+                        />
                       </span>
                       <span>{completedSteps}/{followUp.steps.length}</span>
                     </div>
                   </td>
-                  <td className="h-[66px] border-b border-[#f0f0f4] text-[10px] text-[#676879]">
-                    <span className={`inline-block rounded-full px-[7px] py-[5px] text-[9px] font-semibold ${statusClass}`}>{status}</span>
+                  <td className="px-3 py-3.5">
+                    <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${statusClass}`}>
+                      {status}
+                    </span>
                   </td>
-                  <td className="h-[66px] border-b border-[#f0f0f4] pr-[14px] text-[10px] text-[#777888] md:pr-[17px]">
+                  <td className="px-3 py-3.5 text-[13px] text-slate-600">
                     <div className="flex items-center gap-1.5">
-                      <span className={overdue ? 'font-semibold text-[#b43c3c]' : undefined}>{getDueLabel(followUp.dueDate)}</span>
+                      <span className={overdue ? 'font-medium text-rose-700' : undefined}>
+                        {getDueLabel(followUp.dueDate)}
+                      </span>
                       {overdue && (
-                        <span className="rounded-full bg-[#fff0f0] px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-[#b43c3c]">
+                        <span className="rounded bg-rose-50 px-1.5 py-0.5 text-[11px] font-medium text-rose-700 ring-1 ring-inset ring-rose-200">
                           Overdue
                         </span>
                       )}
                     </div>
                   </td>
-                  <td className="h-[66px] border-b border-[#f0f0f4] pr-[14px] text-right md:pr-5">
+                  <td className="py-3.5 pl-3 pr-4 text-right sm:pr-5">
                     <div className="inline-flex items-center gap-1.5">
                       <button
-                        className="rounded-md border border-[#e9e5ff] bg-white px-2 py-1.5 text-[10px] font-semibold text-[#6b58d3] hover:bg-[#f8f6ff]"
+                        className="rounded-md border border-teal-200 bg-teal-50/70 px-2.5 py-1.5 text-xs font-medium text-teal-800 transition-colors hover:bg-teal-100/70"
                         type="button"
                         onClick={() => onOpenChecklist(followUp)}
                         aria-label={`Preview ${followUp.patientName}'s checklist`}
@@ -180,35 +210,49 @@ export function FollowUpTable({
                         Checklist
                       </button>
                       <Link
-                        className="rounded-md border border-[#e4e5ec] bg-white px-2 py-1.5 text-[10px] font-semibold text-[#48475a] no-underline hover:bg-[#f7f8fb]"
+                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 no-underline transition-colors hover:bg-slate-50"
                         to={`/patient/${followUp._id}`}
                         aria-label={`Open ${followUp.patientName}'s patient view`}
                       >
-                        Patient view
+                        <span>Patient view</span>
+                        <ExternalLink className="size-3 text-slate-400" aria-hidden="true" />
                       </Link>
                       <button
-                        className="rounded-md border border-[#e4e5ec] bg-white px-2 py-1.5 text-[10px] font-semibold text-[#48475a] hover:bg-[#f7f8fb]"
+                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
                         type="button"
                         onClick={() => onCopyPatientLink(followUp._id)}
                         aria-label={`Copy patient link for ${followUp.patientName}`}
+                        title="Copy shareable patient link"
                       >
-                        {isCopied ? 'Copied!' : 'Copy link'}
+                        {isCopied ? (
+                          <>
+                            <Check className="size-3 text-emerald-600" aria-hidden="true" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Link2 className="size-3 text-slate-400" aria-hidden="true" />
+                            <span>Copy</span>
+                          </>
+                        )}
                       </button>
                       <button
-                        className="rounded-md border border-[#e4e5ec] bg-white px-2 py-1.5 text-[10px] font-semibold text-[#48475a] hover:bg-[#f7f8fb]"
+                        className="grid size-7 place-items-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
                         type="button"
                         onClick={() => onEdit(followUp)}
                         aria-label={`Edit ${followUp.patientName}'s follow-up`}
+                        title="Edit plan"
                       >
-                        Edit
+                        <Pencil className="size-3.5" aria-hidden="true" />
                       </button>
                       <button
-                        className="rounded-md border border-[#f1d5d5] bg-white px-2 py-1.5 text-[10px] font-semibold text-[#9a4141] hover:bg-[#fff7f7]"
+                        className="grid size-7 place-items-center rounded-md border border-slate-200 bg-white text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
                         type="button"
                         onClick={() => onDelete(followUp)}
                         aria-label={`Delete ${followUp.patientName}'s follow-up`}
+                        title="Delete plan"
                       >
-                        Delete
+                        <Trash2 className="size-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   </td>
@@ -218,18 +262,24 @@ export function FollowUpTable({
           </tbody>
         </table>
       </div>
+
       {!isLoading && totalCount === 0 && !loadError && (
         <div className="px-5 py-12 text-center">
-          <p className="text-sm font-semibold text-[#48475a]">No follow-ups yet</p>
-          <p className="mt-1 text-xs text-[#9696a5]">Create a plan to start tracking a sample patient’s progress.</p>
+          <p className="m-0 text-sm font-semibold text-slate-800">No follow-ups yet</p>
+          <p className="mb-0 mt-1 text-xs text-slate-500">
+            Create a follow-up plan to track steps and share a checklist link.
+          </p>
         </div>
       )}
+
       {!isLoading && totalCount > 0 && followUps.length === 0 && !loadError && (
         <div className="px-5 py-12 text-center">
-          <p className="text-sm font-semibold text-[#48475a]">No matching follow-ups</p>
-          <p className="mt-1 text-xs text-[#9696a5]">Try another search term or clear your active filter.</p>
+          <p className="m-0 text-sm font-semibold text-slate-800">No matching follow-ups</p>
+          <p className="mb-0 mt-1 text-xs text-slate-500">
+            Try another search term or clear your active filter.
+          </p>
           <button
-            className="mt-3 rounded-md border border-[#e9e5ff] bg-[#f8f6ff] px-3 py-1.5 text-xs font-semibold text-[#6b58d3] hover:bg-[#eeeaff]"
+            className="mt-3 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
             type="button"
             onClick={onClearFilters}
           >
@@ -237,8 +287,12 @@ export function FollowUpTable({
           </button>
         </div>
       )}
-      {isLoading && <p className="m-0 px-5 py-8 text-center text-xs text-[#9696a5]">Loading follow-ups…</p>}
-      <p className="m-0 border-t border-[#f0f0f4] px-5 py-3 text-[9px] text-[#a0a0ad]">Demo only — use fictional patient information, not real health records.</p>
+
+      {isLoading && (
+        <p className="m-0 px-5 py-10 text-center text-xs text-slate-500">
+          Loading follow-ups…
+        </p>
+      )}
     </article>
   )
 }

@@ -1,3 +1,4 @@
+import { Plus, Trash2, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { createFollowUp, updateFollowUp, type FollowUp } from '../api'
 import { getTodayDate } from '../utils/followUp'
@@ -125,30 +126,32 @@ export function FollowUpFormModal({
 
   return (
     <ModalFrame titleId="follow-up-form-title" canClose={!isSaving} onClose={handleClose}>
-      <div className="mb-5 flex items-start justify-between gap-4">
+      <div className="mb-5 flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
         <div>
-          <p className="mb-1 text-[10px] font-bold tracking-[1.1px] text-[#8b8b9e]">STAFF WORKSPACE</p>
-          <h2 className="m-0 text-lg font-semibold text-[#302f43]" id="follow-up-form-title">
-            {isEditMode ? 'Edit follow-up' : 'Create a follow-up'}
+          <h2 className="m-0 text-lg font-semibold text-slate-900" id="follow-up-form-title">
+            {isEditMode ? 'Edit follow-up' : 'New follow-up plan'}
           </h2>
-          <p className="mt-1 text-xs text-[#9696a5]">Use fictional details for this learning demo.</p>
+          <p className="mb-0 mt-1 text-xs text-slate-500">
+            Assign a due date and checklist steps for this patient.
+          </p>
         </div>
         <button
-          className="rounded-md px-2 py-1 text-lg text-[#88889a] hover:bg-[#f7f8fb]"
+          className="grid size-8 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
           type="button"
           onClick={handleClose}
           disabled={isSaving}
           aria-label="Close dialog"
         >
-          ×
+          <X className="size-4" aria-hidden="true" />
         </button>
       </div>
 
       <form className="grid gap-4" onSubmit={(event) => void handleSubmit(event)}>
-        <label className="grid gap-1.5 text-xs font-semibold text-[#48475a]">
+        <label className="grid gap-1.5 text-xs font-medium text-slate-700">
           Patient name
           <input
-            className="rounded-md border border-[#e4e5ec] px-3 py-2.5 text-sm font-normal outline-none focus:border-[#8c79e4]"
+            className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-teal-700"
+            placeholder="Fictional sample name"
             value={patientName}
             onChange={(event) => setPatientName(event.target.value)}
             maxLength={100}
@@ -156,34 +159,36 @@ export function FollowUpFormModal({
             autoFocus
           />
         </label>
-        <label className="grid gap-1.5 text-xs font-semibold text-[#48475a]">
-          Follow-up title
-          <input
-            className="rounded-md border border-[#e4e5ec] px-3 py-2.5 text-sm font-normal outline-none focus:border-[#8c79e4]"
-            placeholder="e.g. Recovery check-in"
-            value={care}
-            onChange={(event) => setCare(event.target.value)}
-            maxLength={120}
-            required
-          />
-        </label>
-        <label className="grid gap-1.5 text-xs font-semibold text-[#48475a]">
-          Due date
-          <input
-            className="rounded-md border border-[#e4e5ec] px-3 py-2.5 text-sm font-normal outline-none focus:border-[#8c79e4]"
-            type="date"
-            value={dueDate}
-            onChange={(event) => setDueDate(event.target.value)}
-            required
-          />
-        </label>
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_170px]">
+          <label className="grid gap-1.5 text-xs font-medium text-slate-700">
+            Follow-up title
+            <input
+              className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-teal-700"
+              placeholder="e.g. Post-visit check-in"
+              value={care}
+              onChange={(event) => setCare(event.target.value)}
+              maxLength={120}
+              required
+            />
+          </label>
+          <label className="grid gap-1.5 text-xs font-medium text-slate-700">
+            Due date
+            <input
+              className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-teal-700"
+              type="date"
+              value={dueDate}
+              onChange={(event) => setDueDate(event.target.value)}
+              required
+            />
+          </label>
+        </div>
 
         <fieldset className="grid gap-2 border-0 p-0">
-          <legend className="mb-1 text-xs font-semibold text-[#48475a]">Checklist steps</legend>
+          <legend className="mb-1 text-xs font-medium text-slate-700">Checklist steps</legend>
           {draftSteps.map((step, index) => (
             <div className="flex items-center gap-2" key={step.key}>
               <input
-                className="min-w-0 flex-1 rounded-md border border-[#e4e5ec] px-3 py-2.5 text-sm outline-none focus:border-[#8c79e4]"
+                className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none focus:border-teal-700"
                 aria-label={`Checklist step ${index + 1}`}
                 placeholder={`Step ${index + 1}`}
                 value={step.label}
@@ -199,31 +204,32 @@ export function FollowUpFormModal({
               />
               {draftSteps.length > 1 && (
                 <button
-                  className="rounded-md px-2 py-2 text-xs text-[#8b8b9e] hover:bg-[#f7f8fb]"
+                  className="grid size-9 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
                   type="button"
                   onClick={() =>
                     setDraftSteps((current) => current.filter((item) => item.key !== step.key))
                   }
                   aria-label={`Remove step ${index + 1}`}
                 >
-                  Remove
+                  <Trash2 className="size-3.5" aria-hidden="true" />
                 </button>
               )}
             </div>
           ))}
           <button
-            className="justify-self-start text-xs font-semibold text-[#6b58d3] hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-1 justify-self-start text-xs font-medium text-teal-700 hover:text-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
             type="button"
             onClick={() => setDraftSteps((current) => [...current, createDraftStep()])}
             disabled={draftSteps.length >= 20}
           >
-            ＋ Add a step
+            <Plus className="size-3.5" aria-hidden="true" />
+            <span>Add a step</span>
           </button>
         </fieldset>
 
-        <label className="flex items-center gap-2 text-xs text-[#676879]">
+        <label className="flex items-center gap-2 text-xs text-slate-600">
           <input
-            className="accent-[#6b58d3]"
+            className="size-4 accent-teal-700"
             type="checkbox"
             checked={needsReview}
             onChange={(event) => setNeedsReview(event.target.checked)}
@@ -231,13 +237,13 @@ export function FollowUpFormModal({
           Flag this plan for staff review
         </label>
         {formError && (
-          <p className="m-0 rounded-md bg-[#fff7f7] px-3 py-2 text-xs text-[#9a4141]" role="alert">
+          <p className="m-0 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700" role="alert">
             {formError}
           </p>
         )}
-        <div className="mt-1 flex justify-end gap-2">
+        <div className="mt-1 flex justify-end gap-2 border-t border-slate-100 pt-4">
           <button
-            className="rounded-md border border-[#e4e5ec] bg-white px-4 py-2.5 text-xs font-semibold text-[#676879] hover:bg-[#f7f8fb]"
+            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
             type="button"
             onClick={handleClose}
             disabled={isSaving}
@@ -245,7 +251,7 @@ export function FollowUpFormModal({
             Cancel
           </button>
           <button
-            className="rounded-md bg-[#6b58d3] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#5845c1] disabled:cursor-wait disabled:opacity-60"
+            className="rounded-lg bg-teal-700 px-4 py-2 text-xs font-medium text-white hover:bg-teal-800 disabled:cursor-wait disabled:opacity-60"
             type="submit"
             disabled={isSaving}
           >
@@ -255,7 +261,7 @@ export function FollowUpFormModal({
       </form>
 
       {initialFollowUp ? (
-        <div className="mt-5 border-t border-[#f0f0f4] pt-4">
+        <div className="mt-5 border-t border-slate-100 pt-4">
           <AttachmentSection
             followUpId={initialFollowUp._id}
             attachments={initialFollowUp.attachments ?? []}
@@ -264,8 +270,8 @@ export function FollowUpFormModal({
           />
         </div>
       ) : (
-        <p className="mb-0 mt-4 border-t border-[#f0f0f4] pt-3 text-[11px] text-[#9696a5]">
-          After creating this plan, you can attach PDF, PNG, or JPEG instruction files via Edit or Checklist.
+        <p className="mb-0 mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
+          You can attach PDF, PNG, or JPEG instruction files right after saving.
         </p>
       )}
     </ModalFrame>
