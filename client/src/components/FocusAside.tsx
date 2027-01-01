@@ -4,21 +4,19 @@ import { getDueLabel, getStatus, isOverdue } from '../utils/followUp'
 
 type FocusAsideProps = {
   followUps: FollowUp[]
-  needsReviewCount: number
   onOpenChecklist: (followUp: FollowUp) => void
 }
 
 export function FocusAside({
   followUps,
-  needsReviewCount,
   onOpenChecklist,
 }: FocusAsideProps) {
-  const attentionPlans = followUps
-    .filter((plan) => {
-      if (getStatus(plan) === 'Completed') return false
-      return isOverdue(plan) || plan.needsReview
-    })
-    .slice(0, 5)
+  const allAttentionPlans = followUps.filter((plan) => {
+    if (getStatus(plan) === 'Completed') return false
+    return isOverdue(plan) || plan.needsReview
+  })
+  const attentionPlans = allAttentionPlans.slice(0, 5)
+  const remainingCount = allAttentionPlans.length - attentionPlans.length
 
   return (
     <aside
@@ -32,8 +30,8 @@ export function FocusAside({
             Needs attention
           </h2>
         </div>
-        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-200">
-          {needsReviewCount} flagged
+        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium tabular-nums text-amber-800 ring-1 ring-inset ring-amber-200">
+          {allAttentionPlans.length} open
         </span>
       </div>
 
@@ -65,7 +63,9 @@ export function FocusAside({
                       {plan.patientName}
                     </p>
                     <p className="m-0 mt-0.5 truncate text-xs text-slate-500">
-                      {overdue ? `Overdue · ${getDueLabel(plan.dueDate)}` : 'Staff review'}
+                      {overdue
+                        ? `Overdue · ${getDueLabel(plan.dueDate)}${plan.needsReview ? ' · Review' : ''}`
+                        : 'Staff review'}
                     </p>
                   </div>
                   <ArrowRight
@@ -77,6 +77,11 @@ export function FocusAside({
             )
           })}
         </ul>
+      )}
+      {remainingCount > 0 && (
+        <p className="mb-0 mt-3 text-center text-xs text-slate-500">
+          +{remainingCount} more in follow-up queue
+        </p>
       )}
     </aside>
   )

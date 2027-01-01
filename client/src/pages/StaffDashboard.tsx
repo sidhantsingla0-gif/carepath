@@ -341,7 +341,6 @@ export function StaffDashboard() {
           />
           <FocusAside
             followUps={followUps}
-            needsReviewCount={needsReviewCount}
             onOpenChecklist={(followUp) => {
               setProgressError(null)
               setSelectedFollowUp(followUp)
