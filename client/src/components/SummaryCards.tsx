@@ -63,7 +63,7 @@ export function SummaryCards({
         iconWrapClass="bg-teal-50 text-teal-700"
         label="Active plans"
         value={activeCount}
-        note="Currently in progress"
+        note="Open care plans"
       />
       <SummaryCard
         Icon={ClockAlert}
