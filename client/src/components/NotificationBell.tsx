@@ -102,7 +102,8 @@ export function NotificationBell({
           }
         }}
         aria-expanded={isOpen}
-        aria-haspopup="true"
+        aria-haspopup="dialog"
+        aria-controls="staff-notifications-panel"
         aria-label={
           unreadCount > 0
             ? `Notifications (${unreadCount} unread)`
@@ -120,12 +121,16 @@ export function NotificationBell({
 
       {isOpen && (
         <section
+          id="staff-notifications-panel"
+          role="dialog"
+          aria-labelledby="staff-notifications-title"
           className="absolute right-0 z-20 mt-2 w-[min(370px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg"
-          aria-label="Staff notifications"
         >
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
             <div>
-              <h2 className="m-0 text-sm font-semibold text-slate-900">Notifications</h2>
+              <h2 className="m-0 text-sm font-semibold text-slate-900" id="staff-notifications-title">
+                Notifications
+              </h2>
               <p className="m-0 text-xs text-slate-500">
                 {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
               </p>
