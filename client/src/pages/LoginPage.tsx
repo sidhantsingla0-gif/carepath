@@ -142,7 +142,7 @@ export function LoginPage() {
               <label className="grid gap-1.5 text-xs font-medium text-slate-700">
                 Full name
                 <input
-                  className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-teal-700"
+                  className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal text-slate-900 focus:border-teal-700"
                   type="text"
                   placeholder="e.g. Sam Carter"
                   value={name}
@@ -156,7 +156,7 @@ export function LoginPage() {
             <label className="grid gap-1.5 text-xs font-medium text-slate-700">
               Email
               <input
-                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-teal-700"
+                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal text-slate-900 focus:border-teal-700"
                 type="email"
                 placeholder="coordinator@carepath.example"
                 value={email}
@@ -169,7 +169,7 @@ export function LoginPage() {
             <label className="grid gap-1.5 text-xs font-medium text-slate-700">
               Password
               <input
-                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-teal-700"
+                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal text-slate-900 focus:border-teal-700"
                 type="password"
                 placeholder={mode === 'register' ? 'At least 8 characters' : 'Enter your password'}
                 value={password}

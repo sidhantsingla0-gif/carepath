@@ -150,7 +150,7 @@ export function FollowUpFormModal({
         <label className="grid gap-1.5 text-xs font-medium text-slate-700">
           Patient name
           <input
-            className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-teal-700"
+            className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal text-slate-900 focus:border-teal-700"
             placeholder="Fictional sample name"
             value={patientName}
             onChange={(event) => setPatientName(event.target.value)}
@@ -163,7 +163,7 @@ export function FollowUpFormModal({
           <label className="grid gap-1.5 text-xs font-medium text-slate-700">
             Follow-up title
             <input
-              className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-teal-700"
+              className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal text-slate-900 focus:border-teal-700"
               placeholder="e.g. Post-visit check-in"
               value={care}
               onChange={(event) => setCare(event.target.value)}
@@ -174,7 +174,7 @@ export function FollowUpFormModal({
           <label className="grid gap-1.5 text-xs font-medium text-slate-700">
             Due date
             <input
-              className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-teal-700"
+              className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal text-slate-900 focus:border-teal-700"
               type="date"
               value={dueDate}
               onChange={(event) => setDueDate(event.target.value)}
@@ -188,7 +188,7 @@ export function FollowUpFormModal({
           {draftSteps.map((step, index) => (
             <div className="flex items-center gap-2" key={step.key}>
               <input
-                className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none focus:border-teal-700"
+                className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-teal-700"
                 aria-label={`Checklist step ${index + 1}`}
                 placeholder={`Step ${index + 1}`}
                 value={step.label}

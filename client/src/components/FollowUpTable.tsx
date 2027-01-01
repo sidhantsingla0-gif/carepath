@@ -80,7 +80,7 @@ export function FollowUpTable({
             aria-hidden="true"
           />
           <input
-            className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-9 text-[13px] text-slate-900 placeholder-slate-400 outline-none focus:border-teal-700"
+            className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-9 text-[13px] text-slate-900 placeholder-slate-400 focus:border-teal-700"
             type="search"
             value={searchQuery}
             onChange={(event) => onSearchQueryChange(event.target.value)}
