@@ -149,14 +149,19 @@ export function FollowUpTable({
                       <span className="grid size-8 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-semibold text-slate-700">
                         {getInitials(followUp.patientName)}
                       </span>
-                      <div className="grid gap-0.5">
-                        <strong className="text-[13px] font-semibold text-slate-900">
+                      <div className="grid min-w-0 max-w-[220px] gap-0.5">
+                        <strong
+                          className="truncate text-[13px] font-semibold text-slate-900"
+                          title={followUp.patientName}
+                        >
                           {followUp.patientName}
                         </strong>
-                        <span className="flex items-center gap-1.5 text-xs text-slate-500">
-                          <span>{followUp.care}</span>
+                        <span className="flex min-w-0 items-center gap-1.5 text-xs text-slate-500">
+                          <span className="truncate" title={followUp.care}>
+                            {followUp.care}
+                          </span>
                           {docCount > 0 && (
-                            <span className="inline-flex items-center gap-0.5 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">
+                            <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">
                               <Paperclip className="size-3" aria-hidden="true" />
                               {docCount}
                             </span>
@@ -165,7 +170,10 @@ export function FollowUpTable({
                       </div>
                     </div>
                   </td>
-                  <td className="max-w-[220px] truncate px-3 py-3.5 text-[13px] text-slate-600">
+                  <td
+                    className="max-w-[220px] truncate px-3 py-3.5 text-[13px] text-slate-600"
+                    title={nextStep?.label ?? 'All steps complete'}
+                  >
                     {nextStep?.label ?? 'All steps complete'}
                   </td>
                   <td className="px-3 py-3.5">
