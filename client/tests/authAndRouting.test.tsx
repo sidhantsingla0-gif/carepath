@@ -38,7 +38,7 @@ describe('authentication routing and patient checklist page', () => {
     await user.click(screen.getByRole('button', { name: /Continue as Demo Staff/i }))
 
     expect(await screen.findByRole('heading', { name: 'Follow-up queue' })).toBeInTheDocument()
-    expect(screen.getByText(/Good morning, Sam/i)).toBeInTheDocument()
+    expect(screen.getByText(/Good (morning|afternoon|evening), Sam/i)).toBeInTheDocument()
   })
 
   it('validates registration inputs on /login before calling registerUser', async () => {

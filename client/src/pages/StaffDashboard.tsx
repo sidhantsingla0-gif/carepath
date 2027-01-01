@@ -108,12 +108,16 @@ export function StaffDashboard() {
     }
   }, [])
 
+  const now = new Date()
+  const hour = now.getHours()
+  const greeting =
+    hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
   const today = new Intl.DateTimeFormat('en-US', {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
     year: 'numeric',
-  }).format(new Date())
+  }).format(now)
 
   const activeFollowUps = followUps.filter((followUp) => getStatus(followUp) !== 'Completed')
   const dueTodayCount = activeFollowUps.filter((followUp) => followUp.dueDate === getTodayDate()).length
@@ -263,7 +267,7 @@ export function StaffDashboard() {
               className="m-0 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]"
               id="page-title"
             >
-              Good morning, {firstName}
+              {greeting}, {firstName}
             </h1>
             <p className="mb-0 mt-1 text-sm text-slate-600">
               Coordinate post-visit checklists, instruction handouts, and review flags.
